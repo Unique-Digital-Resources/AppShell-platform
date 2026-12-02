@@ -1,0 +1,1897 @@
+/*
+ * Docking System UI — styles
+ * ===========================
+ * Port of multi-mode-ui-docking-system/css/styles.css, retargeted to the
+ * theme-registry CSS variables (--dock-*). The JS system hardcodes colors;
+ * here every color flows through a variable so themes + token overrides work.
+ */
+
+/* Default theme (midnight) fallbacks — overridden at runtime by applyThemeToDocument. */
+:root {
+  --dock-bg: #0a0a0f;
+  --dock-bg-alt: #11111a;
+  --dock-bg-muted: #1a1a24;
+  --dock-fg: #e6e6ef;
+  --dock-fg-muted: #8a8a99;
+  --dock-border: #262633;
+  --dock-card: #13131c;
+  --dock-spl: 4px;
+  --dock-ci: #00ffa3;
+  --dock-ct: #6496ff;
+  --dock-ce: #ffaa40;
+  --dock-dot-chart: #5ad6a0;
+  --dock-dot-table: #c084fc;
+  --dock-dot-text: #fbbf24;
+  --dock-dot-image: #f87171;
+  --dock-dot-panel: #60a5fa;
+  --dock-dot-group: #9ca3af;
+  --dock-header-bg: rgba(0, 0, 0, 0.35);
+  --dock-overlay-bg: rgba(10, 10, 15, 0.88);
+  --dock-radius: 8px;
+  --dock-anim: 120ms;
+  --dock-font: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --dock-overlay-blur: 6px;
+  /* Spacing design tokens (overridden at runtime by applyThemeToDocument —
+   * editable per theme in the settings Theme tab). */
+  --dock-pad: 12px;
+  --dock-gap: 8px;
+
+  /* Tabs-group stylability (overridden at runtime from the theme's
+   * tabStyle token — "connected" sets join 1 / align flex-end, "separated"
+   * keeps the pill tabs). The geometry vars below are the themeable
+   * surface: a theme (or a token override) can reshape the whole tabs
+   * group without touching the docking MECHANICS — only paint changes.
+   *   --dock-tab-join     0 = separated (active tab is its own pill) |
+   *                        1 = connected (the active tab merges into the
+   *                        content panel: same surface, top-corner radius,
+   *                        bottom border dissolved, bar flush on the line)
+   *   --dock-tab-align    the bar's cross-axis alignment (flex-end makes
+   *                       joined tabs sit flush on the frame line)
+   *   --dock-tab-gap      the gap between sibling tabs
+   *   --dock-tab-radius   the inactive tab's corner radius (derived from the
+   *                       theme's radius token)
+   *   --dock-tab-bar-pad  the bar's own padding (derived from the gap AND
+   *                       padding tokens — a flat theme flattens the bar)
+   *   --dock-tab-pad-y/x  the tab's own padding (derived from the padding
+   *                       token — a padded theme gets cushioned tabs) */
+  --dock-tab-join: 0;
+  --dock-tab-align: center;
+  --dock-tab-gap: 2px;
+  --dock-tab-radius: min(var(--dock-radius, 8px), 8px);
+  --dock-tab-bar-pad: clamp(0px, calc(var(--dock-gap, 8px) * 0.3 + var(--dock-pad, 12px) * 0.2), 8px);
+  --dock-tab-pad-y: clamp(2px, calc(var(--dock-pad, 12px) * 0.42), 10px);
+  --dock-tab-pad-x: clamp(5px, calc(var(--dock-pad, 12px) * 0.8), 16px);
+
+  /* Drop-overlay geometry — the SOLID-PANEL LAYER system. The REAL layout
+   * stays COMPACT (edge-to-edge docks, splitters only — no per-level
+   * padding anywhere); the overlays carry their OWN tree-derived layout
+   * (one canvas-level LAYER), so overlays need NOT be 100% the same
+   * dimensions as their docks:
+   *   --dock-level-margin   (M) the parent's PADDING RING — every parent
+   *                         panel insets its children's overlay territories
+   *                         M on all sides and spaces siblings M apart, so
+   *                         consecutive levels' frames stay exactly M apart
+   *                         — never crossing, never touching — while the
+   *                         docks themselves stay flush (theme-driven via
+   *                         the ui.level_margin setting);
+   *   --dock-drop-pad       (R) every LEAF's drop-box ring — the leaf's 3×3
+   *                         grid is inset R inside its own overlay
+   *                         territory, so the highlighted switch / join /
+   *                         float-embed ring around it is M + R at every
+   *                         level (theme-driven via the ui.drop_box_padding
+   *                         setting);
+   *   --dock-edge-band      (E) the parent's four reposition edge bands,
+   *                         measured inward from the panel frame — E < M
+   *                         so the bands always end BEFORE the children.
+   * The layer engine sets every overlay's position/size and its z-index
+   * INLINE (parent panels z = 40 + depth — the LOW layers; the lowest
+   * children's box grids z = 100 + depth — the HIGHEST layers, above every
+   * parent panel at any depth, all in ONE stacking context).
+   * Runtime themes overwrite --dock-drop-pad (ui.drop_box_padding) and
+   * --dock-level-margin (ui.level_margin). */
+  --dock-level-margin: 10px;
+  --dock-drop-pad: 28px;
+  --dock-edge-band: 7px;
+
+  /* Board editor tokens (overridden at runtime by applyThemeToDocument).
+   * The board view resolves them to literal colors per render because
+   * canvas colors cannot consume var() directly. */
+  --board-bg: #0a0a0f;
+  --board-accent: #6496ff;
+  --board-grid: #4a4a5e;
+  --board-subgrid: #2b2b3a;
+  --board-lattice: #B9A0FF;
+
+  /* 3D viewport tokens (overridden at runtime by applyThemeToDocument —
+   * the "3D viewport" token group). The viewport's palette builder
+   * resolves them to literal colors; the CSS fallbacks below apply when
+   * no theme has been applied yet. */
+  --vp3d-bg: #0c0e14;
+  --vp3d-grid: #3c4254;
+  --vp3d-subgrid: #242836;
+
+  /* World-map orb tokens (overridden at runtime by applyThemeToDocument —
+   * the "World orb" token group). The orb stylesheet consumes these
+   * directly; the fallbacks below are the midnight defaults. */
+  --wmo-accent: #00f2d0;
+  --wmo-ocean: #10131c;
+  --wmo-land: #263043;
+  --wmo-space: #0b0d13;
+
+  /* Track editor tokens (overridden at runtime by applyThemeToDocument).
+   * The `.ate-*` rules in track-editor.css consume these directly; the
+   * midnight defaults below are the fallback when no theme is applied. */
+  --ate-accent: #6496ff;
+  --ate-kf: #FFD36B;
+  --ate-playhead: #FF5C5C;
+  --ate-info: #7DB8E8;
+  --ate-danger: #FF5C5C;
+  --ate-ok: #8FE3A5;
+}
+
+.dock-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font-family: var(--dock-font);
+  overflow: hidden;
+}
+
+.dock-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  /* the dock area clips its own content: when the layout's minimum sizes
+   * cannot all be satisfied (viewport smaller than the sum of the resolved
+   * minimums) the overflowing groups must not paint past the dock area over
+   * the shell's footer / other surfaces. Fixed-position children (connection
+   * dots, mode badge, toast) are unaffected by this clip. */
+  overflow: hidden;
+}
+
+/* ---------- containers ---------- */
+.lc-container {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.lc-container[data-dir="row"] { flex-direction: row; }
+.lc-container[data-dir="col"] { flex-direction: column; }
+
+.lc-container-wrapper {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  overflow: hidden;
+  background: var(--dock-bg-alt);
+  position: relative;
+}
+.lc-container-wrapper > .lc-container { flex: 1 1 auto; }
+
+/* active dock highlight — the focused dock gets a distinct border */
+.lc-panel.dock-active,
+.lc-container-wrapper.dock-active,
+.lc-tabs.dock-active,
+.lc-embed.dock-active {
+  outline: 2px solid var(--dock-ci);
+  outline-offset: -2px;
+}
+
+/* multi-selected dock highlight (Ctrl+Click / Shift+Click on corner buttons) */
+.lc-panel.dock-selected,
+.lc-container-wrapper.dock-selected,
+.lc-tabs.dock-selected,
+.lc-embed.dock-selected {
+  outline: 2px solid var(--dock-ct);
+  outline-offset: -2px;
+}
+/* when both active and selected, selected takes priority (blue over green) */
+.lc-panel.dock-active.dock-selected,
+.lc-container-wrapper.dock-active.dock-selected,
+.lc-tabs.dock-active.dock-selected,
+.lc-embed.dock-active.dock-selected {
+  outline-color: var(--dock-ct);
+}
+
+/* old hidden headers removed — the DockCornerBar is the sole per-dock control */
+
+/* ---------- panels ---------- */
+.lc-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  overflow: hidden;
+  background: var(--dock-card);
+  position: relative;
+}
+.lc-panel-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* REAL token effect: the theme's gap token spaces the docked content. */
+  gap: calc(var(--dock-gap, 8px) * 1.25);
+  flex-direction: column;
+  color: var(--dock-fg-muted);
+  overflow: auto;
+  /* the theme's padding token insets dock content from the panel chrome —
+   * a live demonstration of the per-theme spacing design */
+  padding: calc(var(--dock-pad, 12px) * 0.5);
+}
+.body-icon { width: 48px; height: 48px; opacity: 0.55; }
+.body-label { font-size: 13px; letter-spacing: 0.02em; }
+
+.panel-dot,
+.tab-dot {
+  width: 8px; height: 8px; border-radius: 999px; flex: 0 0 auto;
+}
+.dot-chart { background: var(--dock-dot-chart); }
+.dot-table { background: var(--dock-dot-table); }
+.dot-text { background: var(--dock-dot-text); }
+.dot-image { background: var(--dock-dot-image); }
+.dot-panel { background: var(--dock-dot-panel); }
+.dot-group { background: var(--dock-dot-group); }
+/* 3D world docks — the viewport carries the Z-axis blue (the axis-gizmo
+   convention), the outliner a neutral gray (structure, not content) */
+.dot-scene-3d { background: #5c9dff; }
+.dot-scene-tree { background: #9ca3af; }
+.dot-scene-modifiers { background: #ffb35c; }
+.dot-vector-effects { background: #ff8a3c; }
+
+.panel-title {
+  flex: 1 1 auto;
+  font-size: 12px;
+  color: var(--dock-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-cmds { display: flex; gap: 4px; align-items: center; }
+.cmd-btn {
+  width: 22px; height: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 5px;
+  background: transparent;
+  border: none;
+  color: var(--dock-fg-muted);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  transition: background var(--dock-anim) ease, color var(--dock-anim) ease;
+}
+.cmd-btn:hover { background: var(--dock-bg-muted); color: var(--dock-fg); }
+.cmd-btn.danger:hover { color: #f87171; }
+.panel-grip { opacity: 0.4; cursor: grab; }
+
+/* ---------- tabs ---------- */
+.lc-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  overflow: hidden;
+  background: var(--dock-bg-alt);
+  position: relative;
+}
+
+/* dock corner bar — AUTO-HIDDEN: revealed on dock hover, keyboard focus
+   (focus-within) and while its smart position menu is open. The bar
+   shrink-wraps its buttons (absolutely positioned flex container), so the
+   revealed bar is exactly as large as its controls. */
+.dock-corner-bar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.lc-panel:hover > .dock-corner-bar,
+.lc-panel:focus-within > .dock-corner-bar,
+.lc-embed:hover > .dock-corner-bar,
+.lc-embed:focus-within > .dock-corner-bar,
+.embed-float:hover > .dock-corner-bar,
+.embed-float:focus-within > .dock-corner-bar,
+.dock-corner-bar.menu-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.dock-corner-toggle {
+  opacity: 0.55;
+}
+.dock-corner-toggle:hover {
+  opacity: 1;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg);
+}
+/* the tabs bar's corner cluster — same auto-hide discipline (revealed on
+   tabs-group hover / focus / while its menu is open) */
+.tabs-corner-cluster {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.lc-tabs:hover .tabs-corner-cluster,
+.lc-tabs:focus-within .tabs-corner-cluster,
+.tabs-corner-cluster.menu-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.tabs-corner-toggle:hover {
+  opacity: 1;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg);
+}
+/* keep the corner bar visible even when the dock is collapsed */
+.col-h .dock-corner-bar, .col-v .dock-corner-bar {
+  z-index: 10;
+}
+
+/* =====================================================================
+ * Smart position menu — the corner buttons' floating docking-command menu
+ * (fixed over ALL UI, context-menu style; geometry independent of any
+ * dock's dimensions — see smart-position-menu.ts)
+ * ===================================================================== */
+.dock-smart-menu {
+  position: fixed;
+  min-width: 208px;
+  max-width: 300px;
+  padding: 4px;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: var(--dock-fg);
+  font-family: var(--dock-font);
+  font-size: 12px;
+  z-index: 300; /* above the drop overlays and the shell context menu */
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  animation: smart-menu-pop var(--dock-anim) ease;
+}
+.smart-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.smart-row:hover {
+  background: var(--dock-bg-muted);
+}
+.smart-row:focus-visible {
+  outline: 1px solid var(--dock-ct);
+  outline-offset: -1px;
+}
+.smart-ic {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  color: var(--dock-fg-muted);
+  flex: 0 0 auto;
+}
+.smart-ic svg {
+  width: 100%;
+  height: 100%;
+}
+.smart-row:hover .smart-ic {
+  color: var(--dock-fg);
+}
+.smart-label {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.smart-check {
+  width: 14px;
+  flex: 0 0 auto;
+  color: var(--dock-ci);
+  font-size: 11px;
+  text-align: center;
+}
+.smart-danger,
+.smart-danger .smart-ic {
+  color: #f87171;
+}
+.smart-danger:hover {
+  background: rgba(248, 113, 113, 0.12);
+}
+.smart-disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.smart-disabled:hover {
+  background: transparent;
+}
+.smart-row-drag {
+  cursor: grab;
+}
+.smart-hint {
+  color: var(--dock-fg-muted);
+  font-size: 10px;
+  flex: 0 0 auto;
+}
+.smart-sep {
+  height: 1px;
+  background: var(--dock-border);
+  margin: 3px 6px;
+}
+@keyframes smart-menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-smart-menu {
+    animation: none;
+  }
+}
+
+.lc-tabs-bar {
+  display: flex;
+  gap: var(--dock-tab-gap, 2px);
+  padding: var(--dock-tab-bar-pad, 4px);
+  flex: 0 0 auto;
+  background: var(--dock-bg-muted);
+  border-bottom: 1px solid var(--dock-border);
+  min-height: 34px;
+  align-items: center;
+}
+/* HORIZONTAL bars carry the join geometry: a connected theme collapses
+   the bar's bottom padding and drops the tabs onto the frame line, so the
+   active tab's surface CONTINUES into the content panel below it (the
+   classic browser-tabs look); separated themes keep the padded bar with
+   centered pill tabs. (Vertical bars keep the separated geometry — the
+   join is a horizontal-bar visual contract.) */
+.lc-tabs-bar-horiz {
+  flex-direction: row;
+  padding-bottom: calc(var(--dock-tab-bar-pad, 4px) * (1 - var(--dock-tab-join, 0)));
+  align-items: var(--dock-tab-align, center);
+  /* SCROLLABLE when crowded: native scrollbars stay hidden (the shell's
+     overlay-scrollbar scope covers this bar — the auto-hide thumbs attach
+     automatically); the arrow keys scroll it too (see the bar keydown). */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.lc-tabs-bar-horiz::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.lc-tabs-bar-vert {
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  min-width: 28px;
+  scrollbar-width: none;
+}
+.lc-tabs-bar-vert::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.lc-tabs-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  /* COMPACT layout (restored): the active tab's dock fills the content
+     area edge-to-edge — the tabs group (bar + content) is ONE DOCK, and
+     any per-level spacing lives ONLY in the overlays (the canvas-level
+     overlay layer's own tree-derived layout — see .lc-parent-overlay),
+     never in the real layout. */
+}
+/* Panel rendered inside tab content — remove the double border (the tabs group
+   already has a border) so the panel blends seamlessly into the tab content. */
+.lc-tabs-content > .lc-panel {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.lc-tabs-content > .lc-panel > .lc-panel-body {
+  background: var(--dock-bg-alt);
+}
+.lc-tab {
+  display: flex;
+  align-items: center;
+  /* REAL token effect: the tab's inner gap follows the theme's gap token. */
+  gap: calc(var(--dock-gap, 8px) * 0.75);
+  /* REAL token effects: the tab's padding follows the theme's PADDING token
+   * through --dock-tab-pad-y/x, the radius follows the radius token through
+   * --dock-tab-radius (both derived in :root — see the vars above). */
+  padding: calc(var(--dock-tab-pad-y, 5px)) calc(var(--dock-tab-pad-x, 10px));
+  border-radius: var(--dock-tab-radius, 6px);
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--dock-fg-muted);
+  border: 1px solid transparent;
+  transition: background var(--dock-anim) ease, color var(--dock-anim) ease;
+  flex: 0 0 auto;
+  min-width: 28px;
+}
+.lc-tab:hover { background: var(--dock-bg); color: var(--dock-fg); }
+/* The active tab's geometry is JOIN-parameterized (--dock-tab-join, 0..1):
+ *
+ *   separated (0) — the pill: the card surface, a uniform small radius and
+ *     the full border — a raised chip over the bar, distinct from the panel.
+ *
+ *   connected (1) — the active tab MERGES into the content panel: the
+ *     panel-body surface (bg-alt), the theme's corner radius on the TOP
+ *     corners only, the bottom border dissolved (the bar's hairline runs
+ *     beneath it), pulled 1px down onto the line. The tab + the panel
+ *     below read as ONE continuous surface — the classic browser-tabs look.
+ *
+ * Both geometries derive from the same declarations via calc() on the join
+ * flag, so a theme switching the token re-shapes every tabs group live
+ * with zero mechanism changes. */
+.lc-tab.active {
+  background: color-mix(in srgb, var(--dock-bg-alt) calc(var(--dock-tab-join, 0) * 100%), var(--dock-card));
+  color: var(--dock-fg);
+  border-color: var(--dock-border);
+  border-bottom-color: color-mix(in srgb, var(--dock-border) calc((1 - var(--dock-tab-join, 0)) * 100%), transparent);
+  border-top-left-radius: calc(var(--dock-tab-radius, 6px) * (1 - var(--dock-tab-join, 0)) + min(var(--dock-radius, 8px), 10px) * var(--dock-tab-join, 0));
+  border-top-right-radius: calc(var(--dock-tab-radius, 6px) * (1 - var(--dock-tab-join, 0)) + min(var(--dock-radius, 8px), 10px) * var(--dock-tab-join, 0));
+  border-bottom-left-radius: calc(var(--dock-tab-radius, 6px) * (1 - var(--dock-tab-join, 0)));
+  border-bottom-right-radius: calc(var(--dock-tab-radius, 6px) * (1 - var(--dock-tab-join, 0)));
+  margin-bottom: calc(-1px * var(--dock-tab-join, 0));
+  z-index: 1;
+}
+/* Tab children flex rules — the close button must ALWAYS sit at the tab's edge
+   (right edge), even when the bar is resized narrow or wide. To achieve this:
+   - the label grows/shrinks (flex: 1 1 auto, min-width: 0) so it fills any
+     leftover space (pushing the close button to the edge) OR truncates with an
+     ellipsis when there is not enough room.
+   - the close button, dot, and drag-grip are flex: 0 0 auto so they never
+     shrink (the close button can't be squeezed off the edge). */
+.tab-drag-grip { flex: 0 0 auto; cursor: grab; opacity: 0.5; font-size: 12px; }
+.tab-drag-grip:hover { opacity: 1; }
+.lc-tabs-bar .tab-dot { flex: 0 0 auto; }
+.tab-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+/* the inline label-edit input (double-click a tab's label) */
+.tab-label-input {
+  width: 110px;
+  min-width: 60px;
+  padding: 1px calc(var(--dock-gap, 8px) * 0.5);
+  border: 1px solid var(--dock-ct);
+  border-radius: min(var(--dock-radius, 8px), 4px);
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.tab-label-input:focus {
+  box-shadow: 0 0 0 1px var(--dock-ct);
+}
+/* horizontal bar: cap the label so a very long title doesn't make one tab
+   dominate the row (the bar scrolls horizontally if many tabs overflow) */
+.lc-tabs-bar-horiz .tab-label { max-width: 160px; }
+/* vertical bar: no cap — the label fills the tab's (resized) width so the
+   close button always parks at the right edge */
+.lc-tabs-bar-vert .tab-label { max-width: none; }
+.tab-close-btn {
+  flex: 0 0 auto;
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  background: transparent;
+  border: none;
+  color: var(--dock-fg-muted);
+  cursor: pointer;
+  font-size: 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tab-close-btn:hover { background: var(--dock-bg); color: #f87171; }
+
+/* tab reorder drop target */
+.lc-tab.tab-drop-target {
+  border-color: var(--dock-ct);
+  background: color-mix(in srgb, var(--dock-ct) 15%, transparent);
+}
+.lc-tab:focus-visible {
+  outline: 1px solid var(--dock-ct);
+  outline-offset: -1px;
+}
+.lc-tab:active { cursor: grabbing; }
+
+/* tabs bar resize handle — the bar ⇄ content divider (a mechanism: the
+   drag area keeps its --dock-spl thickness in EVERY style). SEPARATED
+   themes draw the full splitter surface (the workspace splitter look);
+   CONNECTED themes render it transparent so the separation collapses to
+   the bar's single 1px hairline — the tabs and the panel read as one
+   group with a thin frame line. */
+.tabs-bar-resize {
+  flex: 0 0 var(--dock-spl);
+  background: color-mix(in srgb, var(--dock-border) calc((1 - var(--dock-tab-join, 0)) * 100%), transparent);
+  z-index: 3;
+}
+.tabs-bar-resize-h { cursor: ns-resize; height: var(--dock-spl); }
+.tabs-bar-resize-v { cursor: ew-resize; width: var(--dock-spl); }
+.tabs-bar-resize:hover { background: var(--dock-ci); }
+
+.lc-tab-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--dock-fg-muted);
+}
+
+/* ---------- embed ---------- */
+.lc-embed {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  overflow: hidden;
+  background: var(--dock-card);
+  position: relative;
+}
+.embed-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--dock-fg-muted);
+  opacity: 0.35;
+  pointer-events: none;
+}
+/* NOTE: the embed layers deliberately carry NO z-index (only position) —
+   a z-index here would create a STACKING CONTEXT trapping the zone/float
+   children's drop overlays below the parent-frame overlays' gap catchers.
+   Paint order rides DOM order: center < zones < corner dots < floats. */
+.embed-zone {
+  position: absolute;
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+}
+/* flex-direction matches the zone's strip orientation so a collapsed child
+ * (col-h narrow / col-v short) sits naturally inside without distortion:
+ *   top/bottom = horizontal strip → column (child collapses to col-v, 34px tall)
+ *   left/right = vertical strip   → row    (child collapses to col-h, 34px wide) */
+.embed-zone-top, .embed-zone-bottom { flex-direction: column; }
+.embed-zone-left, .embed-zone-right { flex-direction: row; }
+.embed-zone-top    { top: 0; left: 0; right: 0; }
+.embed-zone-bottom { bottom: 0; left: 0; right: 0; }
+.embed-zone-left   { left: 0; top: 0; bottom: 0; }
+.embed-zone-right  { right: 0; top: 0; bottom: 0; }
+
+/* inner wrapper that carries the embed-padding inset (between the embed
+ * border and its zones/floats/bg). The DockCornerBar + DropOverlay stay
+ * outside this wrapper so they pin to the embed's outer bounds. */
+.embed-inner {
+  position: absolute;
+  inset: 0;
+}
+
+/* center content of an embed host — the host's own live component fills the
+ * center BEHIND the zones/floats (they sit on top at z-index 2+). Mirrors
+ * .lc-panel-body's centering so the same live components mount unchanged;
+ * components stretch themselves with width/height 100%. */
+.embed-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--dock-fg-muted);
+  overflow: hidden;
+}
+
+.embed-rh {
+  position: absolute;
+  z-index: 3;
+  background: var(--dock-border);
+}
+.rh-top, .rh-bottom { left: 0; right: 0; height: 4px; cursor: ns-resize; }
+.rh-top { bottom: 0; }
+.rh-bottom { top: 0; }
+.rh-left, .rh-right { top: 0; bottom: 0; width: 4px; cursor: ew-resize; }
+.rh-left { right: 0; }
+.rh-right { left: 0; }
+
+.embed-corner-dot {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 999px;
+  background: var(--dock-border);
+}
+
+.embed-float {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  overflow: hidden;
+  background: var(--dock-card);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.embed-float > .lc-panel-header { display: flex; cursor: grab; }
+
+/* float move bar — thin drag handle at the top of a floating dock */
+.embed-float-movebar {
+  flex: 0 0 20px;
+  background: var(--dock-bg-muted);
+  border-bottom: 1px solid var(--dock-border);
+  cursor: grab;
+  border-radius: var(--dock-radius) var(--dock-radius) 0 0;
+}
+.embed-float-movebar:hover { background: var(--dock-bg); }
+.embed-float-movebar:active { cursor: grabbing; }
+
+.embed-float-collapsed { height: 34px !important; overflow: hidden; }
+.embed-float-collapsed > .lc-panel-body { display: none; }
+
+.embed-float-rh {
+  position: absolute;
+  background: transparent;
+  z-index: 6;
+}
+.float-rh-e, .float-rh-w { top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
+.float-rh-e { right: -3px; }
+.float-rh-w { left: -3px; }
+.float-rh-n, .float-rh-s { left: 0; right: 0; height: 6px; cursor: ns-resize; }
+.float-rh-n { top: -3px; }
+.float-rh-s { bottom: -3px; }
+.float-rh-ne, .float-rh-nw, .float-rh-se, .float-rh-sw {
+  width: 10px; height: 10px;
+}
+.float-rh-ne { top: -3px; right: -3px; cursor: nesw-resize; }
+.float-rh-nw { top: -3px; left: -3px; cursor: nwse-resize; }
+.float-rh-se { bottom: -3px; right: -3px; cursor: nwse-resize; }
+.float-rh-sw { bottom: -3px; left: -3px; cursor: nesw-resize; }
+
+.lc-embed-header {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 7;
+  border-bottom: 1px solid var(--dock-border);
+  background: var(--dock-header-bg);
+}
+/* old peek-header rules removed */
+
+/* ---------- splitters ---------- */
+.lc-splitter {
+  flex: 0 0 var(--dock-spl);
+  background: var(--dock-border);
+  position: relative;
+  z-index: 2;
+}
+.lc-splitter.vertical { cursor: ew-resize; width: var(--dock-spl); }
+.lc-splitter.horizontal { cursor: ns-resize; height: var(--dock-spl); width: auto; }
+.lc-splitter:hover, .lc-splitter.resizing { background: var(--dock-ci); }
+/* splitter adjacent to a collapsed dock is inert (no drag, no hover highlight) */
+.col-h + .lc-splitter, .col-v + .lc-splitter,
+.lc-splitter + .col-h, .lc-splitter + .col-v {
+  cursor: default;
+  opacity: 0.3;
+}
+.col-h + .lc-splitter:hover, .col-v + .lc-splitter:hover,
+.lc-splitter + .col-h:hover, .lc-splitter + .col-v:hover {
+  background: var(--dock-border);
+}
+
+.conn-dot {
+  position: fixed;
+  width: 8px; height: 8px;
+  border-radius: 999px;
+  background: var(--dock-fg-muted);
+  z-index: 50;
+  transform: translate(-50%, -50%);
+}
+.conn-dot:hover { background: var(--dock-ci); }
+.conn-dot.dragging { background: var(--dock-ci); }
+
+/* ---------- the overlay LAYER + the LEAF box grids ---------- */
+/* ONE layer over the whole canvas hosting EVERY drag overlay as a
+   z-ordered SOLID PANEL: the PARENTS' panels in the LOW z-order layers
+   (inline z = 40 + depth) and the LOWEST CHILDREN's box grids in the
+   HIGHEST layers (inline z = 100 + depth) — all in this one stacking
+   context, so the children's solid grids cover their own territories on
+   top of every parent panel and each parent stays visible exactly in the
+   padding it makes around its children. The layer itself is inert; only
+   the grids / gap catchers / bands inside catch drag events. It sits
+   above the dock tree and the scroll navigators, below the dev panel
+   (230), mode badge (240) and toast (250). */
+.lc-overlay-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* The LEAF's 3×3 BOX GRID (four side boxes + central box + inert corners).
+   Position / size / z-index are set INLINE by the layer engine from the
+   overlay's OWN tree-derived layout (the grid is inset --dock-drop-pad R
+   inside the leaf's overlay territory, so the ring around it belongs to
+   its parent's highlighted padding). */
+.lc-drop-overlay {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-rows: 1fr 2fr 1fr;
+  /* Z-LAYER (fallback; the layer engine sets inline z = 100 + tree depth):
+   * the CHILDREN's boxes are the HIGHEST overlay layers — above EVERY
+   * parent panel (40 + depth) at ANY nesting depth, strictly. */
+  z-index: 100;
+  background: var(--dock-overlay-bg);
+  backdrop-filter: blur(var(--dock-overlay-blur, 6px));
+  -webkit-backdrop-filter: blur(var(--dock-overlay-blur, 6px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--dock-anim) ease;
+  border-radius: var(--dock-radius);
+}
+.lc-drop-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+/* ═══ Per-child overlay discipline ═══════════════════════════════════
+   Every overlay lives in the ONE canvas-level .lc-overlay-layer — parents
+   as solid panels (low z layers), each droppable leaf dock (panels, empty
+   embed hosts, each child inside the active tab, embed zone/float docks)
+   as its own box grid (highest z layers) — so a whole-container overlay
+   can never cover the children's drop zones: the children's solid grids
+   always stack above every parent panel. */
+
+.dz-corner { background: transparent; }
+.lc-dz {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.dz-inner {
+  position: absolute;
+  inset: 6px;
+  border-radius: var(--dock-radius);
+  border: 2px dashed rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: inset var(--dock-anim) ease, border-color var(--dock-anim) ease, background var(--dock-anim) ease;
+}
+.dz-lbl {
+  font-family: var(--dock-font);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.85);
+  background: rgba(0,0,0,0.45);
+  padding: 3px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.lc-dz.drag-over .dz-inner { inset: 3px; }
+
+.lc-drop-overlay[data-mode="insert"] .lc-dz.drag-over .dz-inner { border-color: var(--dock-ci); background: color-mix(in srgb, var(--dock-ci) 18%, transparent); }
+.lc-drop-overlay[data-mode="tab"]    .lc-dz.drag-over .dz-inner { border-color: var(--dock-ct); background: color-mix(in srgb, var(--dock-ct) 18%, transparent); }
+.lc-drop-overlay[data-mode="embed"]  .lc-dz.drag-over .dz-inner { border-color: var(--dock-ce); background: color-mix(in srgb, var(--dock-ce) 18%, transparent); }
+
+.lc-drop-overlay[data-mode="insert"] .dz-lbl { color: var(--dock-ci); }
+.lc-drop-overlay[data-mode="tab"]    .dz-lbl { color: var(--dock-ct); }
+.lc-drop-overlay[data-mode="embed"]  .dz-lbl { color: var(--dock-ce); }
+
+/* ---------- embed host occupied-zone inner overlay ---------- */
+.dz-occupied > .dz-inner { opacity: 0.45; }
+.dz-inner-grid {
+  border: 1px dashed var(--dock-border);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dock-card) 60%, transparent);
+}
+.dz-inner-grid > .lc-dz { min-height: 0; min-width: 0; }
+.dz-inner-grid > .lc-dz > .dz-inner { border-radius: 3px; }
+.dz-inner-grid .dz-lbl { font-size: 8px; padding: 1px 4px; letter-spacing: 0.06em; }
+.dz-inner-grid .lc-dz.drag-over > .dz-inner { inset: 1px !important; }
+
+/* ---------- collapse ---------- */
+.lc-panel.col-h, .lc-panel.col-v,
+.lc-container-wrapper.col-h, .lc-container-wrapper.col-v,
+.lc-tabs.col-h, .lc-tabs.col-v,
+.lc-embed.col-h, .lc-embed.col-v {
+  flex: 0 0 34px !important;
+  overflow: hidden;
+}
+.col-h .lc-panel-body, .col-h .lc-container,
+.col-v .lc-panel-body, .col-v .lc-container,
+.col-h .lc-tabs-content, .col-v .lc-tabs-content,
+.col-h .lc-tabs-bar, .col-v .lc-tabs-bar,
+.col-h .tabs-bar-resize, .col-v .tabs-bar-resize,
+.col-h .embed-bg, .col-v .embed-bg,
+.col-h .embed-zone, .col-v .embed-zone,
+.col-h .embed-float, .col-v .embed-float,
+.col-h .embed-inner, .col-v .embed-inner { display: none; }
+/* When collapsed, the tab bar LIST is hidden but the .lc-tabs-bar-container
+   (which holds the inline ⋯ corner button) stays visible. The container
+   collapses to 0 size (its only flow content is hidden) so it doesn't
+   affect the collapsed strip layout. */
+.col-h .lc-tabs-bar-container, .col-v .lc-tabs-bar-container {
+  min-height: 0;
+  min-width: 0;
+  z-index: 11;
+  position: static !important;
+}
+/* Reposition the ⋯ button to top-left when collapsed (matches DockCornerBar).
+   Without this, the button uses top:50% of a 0-size container → clipped. */
+.col-h .lc-tabs-bar-container > div:first-child,
+.col-v .lc-tabs-bar-container > div:first-child {
+  top: 3px !important;
+  left: 3px !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+}
+/* Make the ⋯ button fully visible when collapsed (override inline opacity:0.6). */
+.col-h .lc-tabs-bar-container button,
+.col-v .lc-tabs-bar-container button {
+  opacity: 1 !important;
+  background: var(--dock-bg-muted) !important;
+}
+/* collapsed dock: keep the corner bar visible so the user can expand it */
+.col-h .dock-corner-bar, .col-v .dock-corner-bar { z-index: 11; }
+
+/* ---------- collapsed dock label (icon + rotated text) ----------
+ * Visible only when the dock has col-h (narrow vertical strip) or
+ * col-v (short horizontal strip). Shows the dock's icon + label so the
+ * user can identify which collapsed dock is which. The corner button
+ * (⋮ toggle) sits on top via its own z-index.
+ *   col-h → vertical text (writing-mode + rotate 180 → reads bottom-to-top)
+ *   col-v → horizontal text
+ */
+.collapsed-label {
+  display: none;
+  position: absolute;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+  color: var(--dock-fg-muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 8;
+}
+.col-h > .collapsed-label,
+.col-v > .collapsed-label {
+  display: flex;
+}
+/* col-h: narrow vertical strip (34px wide, full height)
+ * label sits BELOW the corner button, fills the remaining vertical space */
+.col-h > .collapsed-label {
+  top: 24px;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  flex-direction: column;
+}
+/* col-v: short horizontal strip (34px tall, full width)
+ * label sits LEFT of the corner button, fills the remaining horizontal space */
+.col-v > .collapsed-label {
+  top: 0;
+  left: 4px;
+  right: 22px;
+  bottom: 0;
+  flex-direction: row;
+}
+/* corner-left variant (row/col groups): the corner button is at top-LEFT,
+ * so the label sits to its RIGHT instead */
+.col-v.corner-left > .collapsed-label {
+  top: 0;
+  left: 24px;
+  right: 4px;
+  bottom: 0;
+}
+.collapsed-label .cl-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  opacity: 0.7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.collapsed-label .cl-icon > svg {
+  width: 14px;
+  height: 14px;
+}
+.collapsed-label .cl-text {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* vertical text for col-h — reads bottom-to-top (common sidebar label pattern) */
+.col-h > .collapsed-label .cl-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+/* ---------- mode badge + toast ---------- */
+.mode-badge {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  /* above the children's box layer (z 100 + depth) — informational */
+  z-index: 240;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-family: var(--dock-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity var(--dock-anim) ease;
+  pointer-events: none;
+  border: 1px solid var(--dock-border);
+  background: var(--dock-card);
+  color: var(--dock-fg);
+}
+.mode-badge.show { opacity: 1; }
+.mode-badge.mode-insert { color: var(--dock-ci); border-color: var(--dock-ci); }
+.mode-badge.mode-tab    { color: var(--dock-ct); border-color: var(--dock-ct); }
+.mode-badge.mode-embed  { color: var(--dock-ce); border-color: var(--dock-ce); }
+
+.toast {
+  position: fixed;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  /* above the children's box layer (z 100 + depth) — informational */
+  z-index: 250;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  color: var(--dock-fg);
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity var(--dock-anim) ease, transform var(--dock-anim) ease;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast .hl { font-weight: 600; }
+.toast .hl.mode-insert { color: var(--dock-ci); }
+.toast .hl.mode-tab    { color: var(--dock-ct); }
+.toast .hl.mode-embed  { color: var(--dock-ce); }
+
+/* dragging source dim */
+.lc-panel.dragging-src,
+.lc-container-wrapper.dragging-src,
+.lc-tabs.dragging-src,
+.lc-embed.dragging-src,
+.embed-float.dragging-src { opacity: 0.25; }
+
+/* ---------- dev panel ---------- */
+/* ---- the FLOATING dev panel (dock-tree editor window — outside the tree) ---- */
+
+.dev-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  /* above the children's box layer (z 100 + depth) — a floating window */
+  z-index: 230;
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  background: var(--dock-card);
+  color: var(--dock-fg);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  font-size: 11px;
+  font-family: var(--dock-font);
+  overflow: hidden; /* the resize handles + content clip to the window */
+  user-select: none;
+}
+.dev-panel-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px;
+  cursor: grab;
+  border-bottom: 1px solid var(--dock-border);
+  background: var(--dock-bg-muted);
+  touch-action: none;
+}
+.dev-panel-header:active { cursor: grabbing; }
+.dev-panel-grip {
+  color: var(--dock-fg-muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+  transform: translateY(-1px);
+}
+.dev-panel-title {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dev-panel-id {
+  margin-left: auto;
+  color: var(--dock-fg-muted);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.dev-panel-hide { flex: none; }
+.dev-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* resize affordances: east edge, south edge + south-east corner */
+.dev-panel-resize { position: absolute; z-index: 2; touch-action: none; }
+.dev-panel-resize-e {
+  top: 0; right: 0; width: 6px; height: 100%;
+  cursor: ew-resize;
+}
+.dev-panel-resize-s {
+  bottom: 0; left: 0; height: 6px; width: 100%;
+  cursor: ns-resize;
+}
+.dev-panel-resize-se {
+  bottom: 0; right: 0; width: 14px; height: 14px;
+  cursor: nwse-resize;
+}
+.dev-panel-resize-se::after {
+  content: "";
+  position: absolute;
+  right: 3px; bottom: 3px;
+  width: 7px; height: 7px;
+  border-right: 2px solid var(--dock-fg-muted);
+  border-bottom: 2px solid var(--dock-fg-muted);
+  border-radius: 1px;
+  opacity: 0.7;
+}
+.tree-view {
+  white-space: pre;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  color: var(--dock-fg-muted);
+  line-height: 1.4;
+}
+
+/* NOTE on scrollbars: the app shell hides ALL native scrollbars inside its
+ * `.osb-scope` and renders auto-hiding overlay thumbs instead (see
+ * shell/overlay-scrollbars.ts + the `.osb-*` rules at the end of shell.css).
+ * That covers the docks, their content and every shell panel — nothing
+ * scrollbar-related is styled here. */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Dock Tree Editor (the dev panel as a dock — .dte-*)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.dte-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--dock-fg, #e6e6ef);
+  font: 500 12px/1.5 var(--dock-font, inherit);
+}
+
+.dte-root * {
+  box-sizing: border-box;
+}
+
+.dte-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  flex: none;
+  border-bottom: 1px solid var(--dock-border, #262633);
+  background: var(--dock-header-bg, rgba(0, 0, 0, 0.35));
+}
+
+/* compact head (inside the floating dev-panel window — its chrome already
+ * carries the title + id; only the help + import/export buttons remain) */
+.dte-head-compact {
+  justify-content: flex-end;
+  min-height: 28px;
+}
+
+.dte-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted, #8a8a99);
+  white-space: nowrap;
+}
+
+.dte-id {
+  margin-left: auto;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dte-hbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: 5px;
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dte-hbtn:hover {
+  border-color: color-mix(in srgb, var(--dock-ci, #ffaa40) 55%, transparent);
+  color: var(--dock-ci, #ffaa40);
+}
+
+/* ---- import / export ---- */
+
+.dte-io {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  flex: none;
+  border-bottom: 1px solid var(--dock-border, #262633);
+}
+
+.dte-io-row {
+  display: flex;
+  gap: 5px;
+}
+
+.dte-btn {
+  flex: 1 1 0;
+  min-height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dte-btn-accent {
+  background: color-mix(in srgb, var(--dock-ci, #ffaa40) 16%, transparent);
+  border-color: color-mix(in srgb, var(--dock-ci, #ffaa40) 55%, transparent);
+  color: var(--dock-ci, #ffaa40);
+}
+
+.dte-io-text {
+  width: 100%;
+  min-height: 96px;
+  max-height: 180px;
+  resize: vertical;
+  border-radius: 5px;
+  border: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg, #0a0a0f);
+  color: var(--dock-fg, #e6e6ef);
+  padding: 5px 7px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.dte-io-error {
+  color: #f87171;
+  font-size: 10.5px;
+  font-family: ui-monospace, monospace;
+}
+
+/* ---- add-panel presets ---- */
+
+.dte-add {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 4px;
+  padding: 8px 10px;
+  flex: none;
+  border-bottom: 1px solid var(--dock-border, #262633);
+}
+
+.dte-add-btn {
+  min-height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+  font: inherit;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.dte-add-btn:hover {
+  border-color: color-mix(in srgb, var(--dock-ci, #ffaa40) 55%, transparent);
+  color: var(--dock-ci, #ffaa40);
+}
+
+/* ---- the tree list ---- */
+
+.dte-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 5px 4px 10px 4px;
+}
+
+.dte-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding-right: 4px;
+  border-radius: 5px;
+  cursor: pointer;
+  position: relative;
+}
+
+.dte-row:hover {
+  background: var(--dock-bg-muted, #1a1a24);
+}
+
+.dte-row.focused {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dock-ci, #ffaa40) 65%, transparent);
+}
+
+.dte-row.selected {
+  background: color-mix(in srgb, var(--dock-ci, #ffaa40) 10%, transparent);
+}
+
+.dte-row.dte-dragging {
+  opacity: 0.45;
+}
+
+.dte-row.drop-into {
+  box-shadow: inset 0 0 0 2px var(--dock-ci, #ffaa40);
+  background: color-mix(in srgb, var(--dock-ci, #ffaa40) 14%, transparent);
+}
+
+/* ---- reposition context menu (right-click a dev-panel row) ---- */
+.dte-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 210px;
+  max-width: 300px;
+  max-height: min(420px, 78vh);
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--dock-card, #12121a);
+  border: 1px solid var(--dock-border, #2c2c3a);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  font-family: var(--dock-font, ui-sans-serif, system-ui, sans-serif);
+}
+.dte-menu-header {
+  padding: 6px 8px 3px 8px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--dock-fg-muted, #8a8a99);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dte-menu-header:first-child {
+  padding-top: 3px;
+}
+.dte-menu-hint {
+  padding: 3px 8px;
+  font-size: 10.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+  white-space: nowrap;
+}
+.dte-menu-item {
+  display: block;
+  width: 100%;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg, #e6e6ef);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dte-menu-item:hover {
+  background: color-mix(in srgb, var(--dock-ci, #ffaa40) 16%, transparent);
+}
+.dte-menu-item-disabled {
+  color: var(--dock-fg-muted, #8a8a99);
+  opacity: 0.45;
+  cursor: default;
+}
+.dte-menu-item-disabled:hover {
+  background: transparent;
+}
+
+.dte-drop {
+  height: 0;
+  border-top: 2px solid var(--dock-ci, #ffaa40);
+  border-radius: 2px;
+  margin: 1px 4px;
+}
+
+.dte-handle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 22px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dte-handle:hover {
+  color: var(--dock-fg, #e6e6ef);
+  background: var(--dock-bg, #0a0a0f);
+}
+
+.dte-row.dte-dragging .dte-handle {
+  cursor: grabbing;
+}
+
+.dte-i {
+  width: 13px;
+  height: 13px;
+}
+
+.dte-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 22px;
+  color: var(--dock-ce, #ff8a3c);
+}
+
+.dte-row[data-kind="row"] .dte-icon,
+.dte-row[data-kind="col"] .dte-icon {
+  color: var(--dock-ct, #6ec6ff);
+}
+
+.dte-row[data-kind="tabs"] .dte-icon {
+  color: var(--dock-ci, #7ddf8a);
+}
+
+.dte-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.dte-chip {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid var(--dock-border, #262633);
+  color: var(--dock-fg-muted, #8a8a99);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 9.5px;
+  line-height: 16px;
+}
+
+.dte-chip-grow {
+  min-width: 24px;
+  text-align: center;
+}
+
+.dte-chip-zone {
+  color: var(--dock-ce, #ff8a3c);
+  border-color: color-mix(in srgb, var(--dock-ce, #ff8a3c) 40%, transparent);
+}
+
+.dte-actions {
+  flex: none;
+  display: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.dte-row:hover .dte-actions {
+  display: inline-flex;
+}
+
+.dte-abtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  cursor: pointer;
+}
+
+.dte-abtn:hover {
+  background: var(--dock-bg, #0a0a0f);
+  color: var(--dock-fg, #e6e6ef);
+}
+
+.dte-abtn-close:hover {
+  color: #ff6b6b;
+  background: color-mix(in srgb, #ff6b6b 12%, transparent);
+}
+
+.dte-rename {
+  flex: 1;
+  min-width: 0;
+  min-height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--dock-ci, #ffaa40) 55%, transparent);
+  background: var(--dock-bg, #0a0a0f);
+  color: var(--dock-fg, #e6e6ef);
+  font: inherit;
+  font-size: 12px;
+}
+
+.dte-root button:focus-visible,
+.dte-root input:focus-visible {
+  outline: 2px solid var(--dock-ci, #ffaa40);
+  outline-offset: 1px;
+}
+
+/* ═══ Scrollable containers + arrow navigators ════════════════════════
+   Row/col containers (root + nested) scroll INTERNALLY along their
+   stacking axis when the sum of the children's minimum sizes exceeds the
+   parent — the excess never pushes the shell off-page anymore. Native
+   scrollbars are hidden; the small circular chevron buttons of the
+   .lc-scroll-nav overlay (pinned to the wrapper's edges, NOT inside the
+   clip) are the navigation affordance. They hide while a dock drag runs
+   (the .drag-active class on the canvas) so they never swallow drag
+   events at the container edges. */
+
+.lc-scroll-clip {
+  min-width: 0;
+  min-height: 0;
+  scrollbar-width: none;           /* Firefox */
+  -ms-overflow-style: none;        /* legacy Edge */
+  overscroll-behavior: contain;
+  /* COMPACT layout (restored): children sit edge-to-edge in their parent
+     at every nesting level — splitters only, no per-level padding. The
+     always-visible spacing between levels lives ONLY in the overlays
+     (the canvas-level overlay layer's own tree-derived layout — see
+     .lc-parent-overlay / .lc-drop-overlay), never in the real layout.
+     Collapsed strips carry no clip class. */
+}
+.lc-scroll-clip::-webkit-scrollbar { display: none; }
+/* the stacking axis is the PRIMARY scroll axis; the cross axis scrolls
+   too (auto, not hidden) — recursive minimum sizes can exceed the cross
+   extent (a tall col group inside a short row parent), and hidden
+   overflow would make that content UNREACHABLE. With auto the wheel +
+   the drag auto-scroll reach it, and the far cross end exposes the
+   parent's cross-edge drop bands. */
+.lc-scroll-clip[data-dir="row"] { overflow-x: auto; overflow-y: auto; }
+.lc-scroll-clip[data-dir="col"] { overflow-x: auto; overflow-y: auto; }
+/* the nested scroll clip is the wrapper's inner .lc-container — it must
+   still stretch as before */
+.lc-container-wrapper > .lc-container.lc-scroll-clip { flex: 1 1 auto; }
+
+/* ═══ CROSS-AXIS FILL — "all expand together" ═══════════════════════
+   When a scroll clip's content exceeds its CLIENT extent on the CROSS
+   axis (recursive minimums: e.g. a root ROW whose tabs-group child is
+   taller than the viewport after a root-wrap reparent), the overflowing
+   child expands beyond the clip but its SIBLINGS stay at the clip's
+   client size — the row looks broken ("minimized"). syncClipCrossFill
+   (scroll-nav.ts) measures the natural content extent and flags the clip
+   with data-cross-fill + --clip-cross; every child (dock wrappers AND
+   splitters) then stretches to the FULL content extent so the whole
+   parent expands uniformly and scrolls as one block.
+   The !important shadows the per-dock INLINE minimums — safe because the
+   fill value is by construction >= every child's own minimum (it IS the
+   largest natural extent). Cleared before every re-measure so a shrunken
+   child can never be pinned up by a stale value. */
+.lc-scroll-clip[data-cross-fill="y"] > * { min-height: var(--clip-cross) !important; }
+.lc-scroll-clip[data-cross-fill="x"] > * { min-width: var(--clip-cross) !important; }
+
+.lc-scroll-nav {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;            /* the overlay itself never intercepts */
+  z-index: 15;                     /* above content, below drop overlays */
+}
+.dock-canvas.drag-active .lc-scroll-nav { display: none; }
+
+.lc-nav-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--dock-border);
+  background: color-mix(in srgb, var(--dock-bg, #1b1e24) 88%, transparent);
+  color: var(--dock-fg);
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transition: opacity var(--dock-anim, 120ms) ease, transform var(--dock-anim, 120ms) ease;
+}
+.lc-nav-btn svg { width: 12px; height: 12px; display: block; }
+.lc-nav-btn:hover {
+  border-color: var(--dock-ci, #d9ff66);
+  color: var(--dock-ci, #d9ff66);
+  transform: scale(1.08);
+}
+.lc-nav-btn.hidden { display: none; }
+
+/* col containers: up at the top edge, down at the bottom edge (centered) */
+.lc-scroll-nav-col .lc-nav-btn-up    { top: 6px;    left: 50%; transform: translateX(-50%); }
+.lc-scroll-nav-col .lc-nav-btn-up:hover { transform: translateX(-50%) scale(1.08); }
+.lc-scroll-nav-col .lc-nav-btn-down  { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.lc-scroll-nav-col .lc-nav-btn-down:hover { transform: translateX(-50%) scale(1.08); }
+/* row containers: left at the left edge, right at the right edge (centered) */
+.lc-scroll-nav-row .lc-nav-btn-left  { left: 6px;   top: 50%; transform: translateY(-50%); }
+.lc-scroll-nav-row .lc-nav-btn-left:hover { transform: translateY(-50%) scale(1.08); }
+.lc-scroll-nav-row .lc-nav-btn-right { right: 6px;  top: 50%; transform: translateY(-50%); }
+.lc-scroll-nav-row .lc-nav-btn-right:hover { transform: translateY(-50%) scale(1.08); }
+
+/* ═══ Parent SOLID-PANEL overlays ═══════════════════════════════════
+   PARENTS at every tree level (row/col containers, tabs groups, embed
+   hosts WITH occupied zones/floats/center) render a SOLID PANEL — the
+   parent's overlay territory as one solid, translucent, framed layer
+   (NOT four thin edges with a hollow body):
+
+     · the FOUR SIDES of the panel are the REPOSITION bands — dropping on
+       them repositions the dragged dock RELATIVE TO THE PARENT, "just as
+       regular": insert beside it, become a tab with it, or embed into its
+       edge zone;
+     · the panel BODY — the area INSIDE the parent but NOT inside any of
+       its children, i.e. the PADDING the parent makes around its children
+       — is the SWITCHING (insert mode: swap positions with the parent,
+       children moving with it) / JOINING (tab mode) / FLOATING-EMBEDDING
+       (embed mode) zone, and it is HIGHLIGHTED (accent tint + diagonal
+       hatch) in EVERY mode, never empty space: the children's box grids
+       (higher z, solid) cover their own territories, so the marking shows
+       exactly in the parent's padding. Hovering it lights the OVERALL
+       parent's box.
+
+   GEOMETRY — the overlay's OWN layout (see :root; M = --dock-level-margin,
+   R = --dock-drop-pad, E = --dock-edge-band). The REAL layout stays
+   COMPACT — children sit edge-to-edge in their parent (splitters only).
+   In the overlay layout every parent insets its children's territories M
+   on all sides and spaces siblings M apart, so consecutive levels' frames
+   are always exactly M apart — never crossing, never touching, at ANY
+   depth — while the docks themselves stay flush:
+
+     ┌─────────────────────────────────────┐ ← parent's panel frame
+     │▓E▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│   (overlay-only inset M from
+     │ ░ M ░░░ HIGHLIGHTED ring ░░░░░░░░░ │    its own territory edge)
+     │ ┌───────────────────────────────┐ │
+     │ │  child's panel / BOX grid     │ │   every child's overlay sits
+     │ │  (its own territory, grids    │ │   exactly M inside this frame
+     │ │   inset R further)            │ │   (leaf grids M + R inside)
+     │ └───────────────────────────────┘ │
+     └─────────────────────────────────────┘
+
+   TABS GROUPS are ONE WHOLE DOCK: the panel spans the group's ENTIRE
+   overlay territory and the ACTIVE tab's child recurses into the FULL
+   inner rect — the tab bar's dimensions are IGNORED completely in overlay
+   geometry (bar + content are one dock). Bands (E) always end before the
+   children (E < M); the M + R rings around leaf grids are the primary
+   switch / join / float-embed zones.
+
+   Z-LAYERS (inline from tree depth — see drop-overlay.ts; all overlays
+   are siblings in the ONE .lc-overlay-layer stacking context):
+     parent panels    z = 40 + depth   (LOW layers; deeper parents above
+                                        shallower ones so a ring inside a
+                                        nested container switches into
+                                        THAT container, never an ancestor)
+     children's grids z = 100 + depth  (HIGHEST layers — every grid above
+                                        EVERY parent panel at ANY depth,
+                                        strictly) */
+
+.lc-parent-overlay {
+  position: absolute;
+  pointer-events: none;
+  z-index: 40;                     /* fallback; inline z = 40 + depth */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dock-anim) ease;
+  border-radius: var(--dock-radius);
+}
+.lc-parent-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  /* the SOLID PANEL: the parent's whole territory as one solid layer
+     (half the box grid's opacity — nesting reads as progressive
+     darkening, one depth cue per level, never muddy) */
+  background: color-mix(in srgb, var(--dock-overlay-bg) 52%, transparent);
+  border: 2px solid color-mix(in srgb, var(--dock-fg) 24%, transparent);
+}
+
+/* the panel BODY catcher — the switch / join / float-embed RING: the area
+   INSIDE the parent but NOT inside any of its children (the padding the
+   parent makes around its children). It fills the whole panel PAST the
+   four reposition bands (inset E — the hatch never underlaps them, so the
+   bands read as solid reposition strips); its hits only ever land in the
+   padding rings between the children's grids anyway (the grids at
+   z 100+depth swallow everything else). ACTIVE in EVERY mode and always
+   HIGHLIGHTED — a faint mode-accent tint + diagonal hatch marks the whole
+   catcher, and because the children's grids cover their own territories
+   the marking is visible EXACTLY in the parent's padding, never just
+   empty area. */
+.lc-pdz-gap {
+  position: absolute;
+  inset: var(--dock-edge-band, 6px);
+  pointer-events: auto;
+  background: transparent;
+  border-radius: calc(var(--dock-radius) - 2px);
+  transition: background var(--dock-anim) ease;
+}
+/* the HIGHLIGHT — the ring in the mode's accent color (insert = green
+   switch, tab = blue join, embed = orange float-embed): a translucent
+   tint + diagonal hatch, always visible while the drag runs in that mode
+   (not only on hover) */
+.lc-parent-overlay.active[data-mode="insert"] .lc-pdz-gap {
+  background:
+    repeating-linear-gradient(-45deg,
+      color-mix(in srgb, var(--dock-ci) 22%, transparent) 0 6px,
+      color-mix(in srgb, var(--dock-ci) 6%, transparent) 6px 12px);
+}
+.lc-parent-overlay.active[data-mode="tab"] .lc-pdz-gap {
+  background:
+    repeating-linear-gradient(-45deg,
+      color-mix(in srgb, var(--dock-ct) 22%, transparent) 0 6px,
+      color-mix(in srgb, var(--dock-ct) 6%, transparent) 6px 12px);
+}
+.lc-parent-overlay.active[data-mode="embed"] .lc-pdz-gap {
+  background:
+    repeating-linear-gradient(-45deg,
+      color-mix(in srgb, var(--dock-ce) 22%, transparent) 0 6px,
+      color-mix(in srgb, var(--dock-ce) 6%, transparent) 6px 12px);
+}
+/* dragging over the ring intensifies the highlight (an extra accent veil
+   over the hatch) on top of the whole-panel .gap-hot glow */
+.lc-parent-overlay.active[data-mode="insert"] .lc-pdz-gap.drag-over {
+  background:
+    linear-gradient(color-mix(in srgb, var(--dock-ci) 28%, transparent),
+                    color-mix(in srgb, var(--dock-ci) 28%, transparent)),
+    repeating-linear-gradient(-45deg,
+      color-mix(in srgb, var(--dock-ci) 22%, transparent) 0 6px,
+      color-mix(in srgb, var(--dock-ci) 6%, transparent) 6px 12px);
+}
+.lc-parent-overlay.active[data-mode="tab"] .lc-pdz-gap.drag-over {
+  background:
+    linear-gradient(color-mix(in srgb, var(--dock-ct) 26%, transparent),
+                    color-mix(in srgb, var(--dock-ct) 26%, transparent)),
+    repeating-linear-gradient(-45deg,
+      color-mix(in srgb, var(--dock-ct) 22%, transparent) 0 6px,
+      color-mix(in srgb, var(--dock-ct) 6%, transparent) 6px 12px);
+}
+.lc-parent-overlay.active[data-mode="embed"] .lc-pdz-gap.drag-over {
+  background:
+    linear-gradient(color-mix(in srgb, var(--dock-ce) 26%, transparent),
+                    color-mix(in srgb, var(--dock-ce) 26%, transparent)),
+    repeating-linear-gradient(-45deg,
+      color-mix(in srgb, var(--dock-ce) 22%, transparent) 0 6px,
+      color-mix(in srgb, var(--dock-ce) 6%, transparent) 6px 12px);
+}
+
+/* hovering the ring lights the OVERALL parent's box — the whole solid
+   panel glows in the mode's accent color (frame + fill) */
+.lc-parent-overlay.gap-hot {
+  border-color: color-mix(in srgb, var(--dock-ci) 88%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 10%, var(--dock-overlay-bg) 46%);
+}
+.lc-parent-overlay[data-mode="tab"].gap-hot {
+  border-color: color-mix(in srgb, var(--dock-ct) 88%, transparent);
+  background: color-mix(in srgb, var(--dock-ct) 10%, var(--dock-overlay-bg) 46%);
+}
+.lc-parent-overlay[data-mode="embed"].gap-hot {
+  border-color: color-mix(in srgb, var(--dock-ce) 88%, transparent);
+  background: color-mix(in srgb, var(--dock-ce) 10%, var(--dock-overlay-bg) 46%);
+}
+
+/* the four REPOSITION bands — hit bands E (--dock-edge-band) deep along
+   the panel's four sides, visualized by a 2px solid line on the OUTER
+   border of the band (the panel's frame); always the POSITION accent. */
+.lc-pdz {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 2;                      /* above the body catcher (z auto) */
+  background: transparent;
+  transition: background var(--dock-anim) ease;
+}
+.lc-pdz::after {
+  content: "";
+  position: absolute;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-ci) 70%, transparent);
+}
+.lc-pdz-top    { top: 0;    left: 0;  right: 0;  height: var(--dock-edge-band, 6px); }
+.lc-pdz-bottom { bottom: 0; left: 0;  right: 0;  height: var(--dock-edge-band, 6px); }
+.lc-pdz-left   { left: 0;   top: 0;   bottom: 0; width: var(--dock-edge-band, 6px); }
+.lc-pdz-right  { right: 0;  top: 0;   bottom: 0; width: var(--dock-edge-band, 6px); }
+.lc-pdz-top::after    { left: 0;   right: 0;   top: 0;    height: 2px; }
+.lc-pdz-bottom::after { left: 0;   right: 0;   bottom: 0; height: 2px; }
+.lc-pdz-left::after   { top: 0;    bottom: 0;  left: 0;   width: 2px; }
+.lc-pdz-right::after  { top: 0;    bottom: 0;  right: 0;  width: 2px; }
+
+/* hover + active highlight (the dragenter pass toggles .drag-over) */
+.lc-pdz.drag-over {
+  background: color-mix(in srgb, var(--dock-ci) 20%, transparent);
+}
+.lc-pdz.drag-over::after { background: var(--dock-ci); }
+
+/* TABS GROUPS are ONE WHOLE DOCK: the group's solid panel spans its whole
+   overlay territory and the ACTIVE tab's child grid/panel fills the FULL
+   inner rect — the tab bar's dimensions never enter the overlay geometry
+   (the layer engine derives every rect from the tree, not the DOM). */
+
+/* connection dots sit exactly in the gaps — hidden while a dock drag runs
+   (they would swallow the ring drops) */
+.dock-canvas.drag-active .conn-dot { display: none; }

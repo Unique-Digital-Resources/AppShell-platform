@@ -1,0 +1,66 @@
+/*
+ * Global host styles (website + app).
+ *
+ * The application UI is vanilla TypeScript/CSS (see shared/reusable-ui and
+ * website/frontend). This file only provides the page-level reset and the
+ * mount host. Tailwind is imported solely for its modern base reset
+ * (preflight); no utility classes are used by the application code.
+ */
+
+@import "tailwindcss";
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  /* Every page owns its own scrolling surface (the home page's
+   * .ash-viewport / the application shell's docks) and replaces native
+   * scrollbars with the auto-hide overlay-scrollbar system — the document
+   * itself never scrolls, so no browser scrollbar is ever shown. */
+  overflow: hidden;
+}
+
+/*
+ * UNIVERSAL native-scrollbar replacement.
+ *
+ * No builtin/default browser scrollbar may EVER render on any page of this
+ * deployment (website + both applications): every scrollable surface gets the
+ * auto-hide OVERLAY scrollbar system instead (installOverlayScrollbars in
+ * shared/reusable-ui/vanilla/shell/overlay-scrollbars.ts — auto-hiding,
+ * draggable thumbs in a fixed layer).
+ *
+ * These rules are deliberately UNBEATABLE (`!important` on a universal
+ * selector) so that no component stylesheet — present or future — can
+ * reintroduce a native scrollbar (a plain `scrollbar-width: thin` or a
+ * `::-webkit-scrollbar` rule in a component css file ties `.osb-scope *` on
+ * specificity and wins by source order, which is exactly how native
+ * scrollbars crept back into the table editor / kanban / gantt / calendar /
+ * layers surfaces). Scrolling itself is untouched: the rules only remove the
+ * native scrollbar CHROME; the overlay system renders the replacement thumb.
+ */
+* {
+  scrollbar-width: none !important; /* Firefox + standard */
+  -ms-overflow-style: none !important; /* legacy Edge */
+}
+
+*::-webkit-scrollbar,
+::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important; /* Chrome/Safari/Edge (Chromium) */
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-corner,
+*::-webkit-scrollbar-button {
+  display: none !important;
+}
+
+/* The single mount host used by targets/web/bootstrap.ts */
+#app-host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+}

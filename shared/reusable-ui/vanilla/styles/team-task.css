@@ -1,0 +1,834 @@
+/*
+ * TeamTask — styles (avatar + badge + marquee + kanban + gantt)
+ * ================================================================
+ * The TEAM-TASK family of reusable components, ported from the original
+ * platform repo (ui-components-clone's avatar / badge / marquee / kanban /
+ * gantt single-file components) and retargeted from the source's injected
+ * `--av-*` / `--bdg-*` / `--mq-*` / `--kb-*` / `--gt-*` palettes to the
+ * theme-registry's `--dock-*` variables (see styles/docking.css :root).
+ *
+ * Class prefixes are the contract with the TS components:
+ *   .tta-*  avatar   (shared/reusable-ui/vanilla/team-task/avatar.ts)
+ *   .ttb-*  badge    (…/badge.ts)
+ *   .ttm-*  marquee  (…/marquee.ts)
+ *   .kb-*   kanban   (…/kanban.ts)
+ *   .gt-*   gantt    (…/gantt.ts)
+ *
+ * Geometry that comes from DATA or component options (avatar px size,
+ * gantt bar left/top/width/height, overlap offsets) is applied as inline
+ * styles by the components — only theme colors/sizes live here.
+ *
+ * Architecture position: shared/reusable-ui/vanilla/styles (reusable
+ * presentation). Spec: docs/02-formal-architecture-specification.md §14.3.
+ */
+
+/* ================================================================
+ * Avatar (.tta-*) — ported from the original's `.av-*` rules
+ * ================================================================ */
+
+/* one avatar: colored disc (background = the USER's color, inline),
+   initials text color = contrast-aware, inline */
+.tta-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  user-select: none;
+  font-family: var(--dock-font, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 600;
+  line-height: 1;
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+  border-radius: 999px; /* circle; .tta-rounded overrides below */
+}
+
+.tta-avatar.tta-rounded {
+  /* the corner radius is size-proportional — set inline via --tta-r */
+  border-radius: var(--tta-r, 8px);
+}
+
+/* the overlapping STACK: every avatar after the first pulls left by the
+   size-proportional overlap (set inline via --tta-overlap) and gets a
+   ring in the hosting surface color so the discs read as "cut out" */
+.tta-stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tta-stack .tta-avatar {
+  margin-left: var(--tta-overlap, -8px);
+  border: 2px solid var(--dock-card, #13131c);
+}
+
+.tta-stack .tta-avatar:first-child {
+  margin-left: 0;
+}
+
+/* the "+N" overflow chip (same box as an avatar, muted surface) */
+.tta-overflow {
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+/* ================================================================
+ * Badge (.ttb-*) — ported from the original's `.bdg-*` rules
+ * ================================================================ */
+
+.ttb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+  font-family: var(--dock-font, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* sizes (the original's pill metrics) */
+.ttb-sm { height: 18px; font-size: 9px; padding: 0 6px; }
+.ttb-md { height: 22px; font-size: 11px; padding: 0 8px; }
+.ttb-lg { height: 28px; font-size: 13px; padding: 0 10px; }
+
+/* the leading dot picks up the badge's (data-derived) text color */
+.ttb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background: currentColor;
+}
+
+/* ================================================================
+ * Marquee (.ttm-*) — ported from the original's `.mq-*` rules
+ * (the animation itself is rAF-driven from marquee.ts, not CSS)
+ * ================================================================ */
+
+.ttm-root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+  font-family: var(--dock-font, ui-sans-serif, system-ui, sans-serif);
+}
+
+/* the track holds TWO identical units so a -50%-style wrap is seamless;
+   no flex gap on the track — spacing lives INSIDE each unit so
+   track.scrollWidth / 2 is exactly one unit */
+.ttm-track {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  width: max-content;
+  will-change: transform;
+}
+
+.ttm-unit {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.ttm-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dock-fg, #e6e6ef);
+  flex: 0 0 auto;
+}
+
+.ttm-sep {
+  color: var(--dock-ci, #00ffa3);
+  font-weight: 700;
+  padding: 0 4px;
+  flex: 0 0 auto;
+  user-select: none;
+}
+
+/* reduced-motion (or empty) fallback: one static ellipsized line */
+.ttm-static {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ================================================================
+ * Kanban (.kb-*) — ported from the original's `.kanban-*` rules
+ * (horizontal lanes layout: vertical card stacks side by side)
+ * ================================================================ */
+
+.kb-root {
+  display: flex;
+  flex-direction: column;
+  /* useful floor for auto-height hosts; hosts with a definite height
+     still win via height:100% */
+  min-height: 240px;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-bg, #0a0a0f);
+  color: var(--dock-fg, #e6e6ef);
+  font-family: var(--dock-font, ui-sans-serif, system-ui, sans-serif);
+}
+
+.kb-root * { box-sizing: border-box; }
+
+.kb-columns {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  overflow: auto;
+  /* native scrollbars replaced globally by the overlay-scrollbar system */
+}
+
+/* one priority lane; shrinks to the viewport on narrow hosts (min()
+ * basis) while keeping a readable floor (min-width) */
+.kb-column {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 min(280px, 100%);
+  min-width: min(220px, 100%);
+  min-height: 0;
+  background: var(--dock-bg-muted, #1a1a24);
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  transition: border-color var(--dock-anim, 120ms) ease,
+    background var(--dock-anim, 120ms) ease;
+}
+
+.kb-column.kb-drop-target {
+  border-color: var(--dock-ci, #00ffa3);
+  background: color-mix(in srgb, var(--dock-ci, #00ffa3) 8%, var(--dock-bg-muted, #1a1a24));
+}
+
+.kb-col-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--dock-border, #262633);
+  user-select: none;
+}
+
+/* the column's color accent dot (data color, inline background) */
+.kb-col-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dock-fg-muted, #8a8a99);
+  flex: 0 0 auto;
+}
+
+.kb-col-title {
+  flex: 1 1 auto;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kb-col-count {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--dock-fg-muted, #8a8a99);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--dock-bg, #0a0a0f);
+  border: 1px solid var(--dock-border, #262633);
+  font-variant-numeric: tabular-nums;
+}
+
+.kb-col-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--dock-card, #13131c);
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: 6px;
+  cursor: grab;
+  outline: none;
+  position: relative;
+  transition: border-color var(--dock-anim, 120ms) ease,
+    background var(--dock-anim, 120ms) ease;
+}
+
+.kb-card:hover {
+  background: color-mix(in srgb, var(--dock-fg, #e6e6ef) 5%, var(--dock-card, #13131c));
+}
+
+.kb-card:focus-visible {
+  border-color: var(--dock-ci, #00ffa3);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dock-ci, #00ffa3) 40%, transparent);
+}
+
+.kb-card.kb-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.kb-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* the generic no-template placeholder body */
+.kb-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.kb-card-sub {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--dock-fg-muted, #8a8a99);
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* empty lane affordance (also the drop landing zone) */
+.kb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  color: var(--dock-fg-muted, #8a8a99);
+  padding: 16px 8px;
+  border: 1px dashed var(--dock-border, #262633);
+  border-radius: 6px;
+  min-height: 60px;
+}
+
+/* the pulsing insertion indicator (the original's drop preview) */
+.kb-drop-ind {
+  height: 3px;
+  flex: 0 0 3px;
+  background: var(--dock-ci, #00ffa3);
+  border-radius: 999px;
+  margin: 0 4px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dock-ci, #00ffa3) 40%, transparent);
+  animation: kb-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes kb-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-drop-ind { animation: none; }
+  .kb-card, .kb-column { transition: none; }
+}
+
+/* ================================================================
+ * Gantt (.gt-*) — ported from the original's `.gantt-*` rules,
+ * adapted to PHASE bands + epoch-day axis
+ * ================================================================ */
+
+.gt-root {
+  --gt-side-w: clamp(84px, 26vw, 160px); /* phase-label column */
+  display: flex;
+  flex-direction: column;
+  /* useful floor for auto-height hosts; hosts with a definite height
+     still win via height:100% */
+  min-height: 240px;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-bg, #0a0a0f);
+  color: var(--dock-fg, #e6e6ef);
+  font-family: var(--dock-font, ui-sans-serif, system-ui, sans-serif);
+}
+
+.gt-root * { box-sizing: border-box; }
+
+/* ---- day-axis ruler (top): spacer + clipped, scroll-synced labels ---- */
+
+.gt-axis {
+  flex: 0 0 auto;
+  display: flex;
+  border-bottom: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+  overflow: hidden;
+}
+
+.gt-axis-spacer {
+  flex: 0 0 auto;
+  width: var(--gt-side-w);
+  border-right: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+}
+
+.gt-axis-window {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  height: 36px;
+}
+
+/* the inner strip is as wide as the grid and translated by -scrollLeft */
+.gt-axis-labels {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  will-change: transform;
+}
+
+.gt-tick-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-left: 1px solid var(--dock-border, #262633);
+}
+
+/* the secondary "D+n" epoch-day hint next to the date */
+.gt-tick-day {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- body: fixed phase-label column + scrollable day grid ---- */
+
+.gt-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.gt-side {
+  flex: 0 0 auto;
+  width: var(--gt-side-w);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+  overflow: hidden;
+}
+
+.gt-phase-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--dock-border, #262633);
+  overflow: hidden;
+}
+
+.gt-side .gt-phase-head:last-child {
+  border-bottom: none;
+}
+
+.gt-phase-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gt-phase-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dock-fg-muted, #8a8a99);
+  flex: 0 0 auto;
+}
+
+.gt-phase-label {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gt-phase-count {
+  font-size: 10px;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- the scrollable grid (day geometry owned by gantt.ts) ---- */
+
+.gt-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.gt-grid {
+  position: relative;
+}
+
+/* vertical day gridlines (every day faint, every 7th major) */
+.gt-grid-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--dock-border, #262633);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.gt-grid-line-major {
+  opacity: 0.75;
+}
+
+/* one PHASE band: a stack of order rows + the phase color accent edge */
+.gt-phase {
+  position: relative;
+  border-bottom: 1px solid var(--dock-border, #262633);
+}
+
+.gt-grid .gt-phase:last-child {
+  border-bottom: none;
+}
+
+.gt-phase-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  pointer-events: none;
+}
+
+.gt-row {
+  position: relative;
+}
+
+/* one task bar (geometry + background color are inline, data-driven) */
+.gt-bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 4px;
+  cursor: grab;
+  outline: none;
+  padding: 0 8px;
+  user-select: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  transition: box-shadow var(--dock-anim, 120ms) ease, filter var(--dock-anim, 120ms) ease;
+}
+
+.gt-bar:hover {
+  filter: brightness(1.12);
+}
+
+.gt-bar:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dock-ci, #00ffa3) 60%, transparent);
+  z-index: 5;
+}
+
+.gt-bar.gt-dragging {
+  cursor: grabbing;
+  opacity: 0.95;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.gt-bar-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* the generic (no-template) bar label — color set inline per bar.color */
+.gt-bar-label {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* empty state (no phases at all) */
+.gt-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 120px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-bar { transition: none; }
+}
+
+/* ==========================================================================
+ * Column collapse (the original repo's collapsed lanes) + card selection
+ * ========================================================================== */
+
+/* the header's collapse chevron (and the rail's expand chevron) */
+.kb-col-collapse,
+.kb-col-expand {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  cursor: pointer;
+  transition: color var(--dock-anim, 120ms) ease, background var(--dock-anim, 120ms) ease;
+}
+
+.kb-col-collapse:hover,
+.kb-col-expand:hover {
+  color: var(--dock-fg, #e6e6ef);
+  background: var(--dock-bg, #0a0a0f);
+  border-color: var(--dock-border, #262633);
+}
+
+.kb-col-collapse:focus-visible,
+.kb-col-expand:focus-visible {
+  outline: 2px solid var(--dock-ci, #00ffa3);
+  outline-offset: 1px;
+}
+
+.kb-col-collapse svg,
+.kb-col-expand svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+/* the COLLAPSED lane: a slim vertical rail — dot, rotated title, count and
+   the expand chevron stacked top-to-bottom; still a drop target */
+.kb-column-collapsed {
+  flex: 0 0 40px;
+  min-width: 40px;
+  width: 40px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.kb-column-collapsed .kb-col-dot {
+  margin-top: 2px;
+}
+
+.kb-col-rail-label {
+  flex: 1 1 auto;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg); /* reads top-to-bottom */
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 100%;
+  color: var(--dock-fg, #e6e6ef);
+}
+
+.kb-column-collapsed .kb-col-count {
+  font-size: 10px;
+  padding: 1px 5px;
+}
+
+/* the SELECTED card: accent ring (the shared app-wide selection) */
+.kb-card.kb-card-selected {
+  border-color: var(--dock-ci, #00ffa3);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--dock-ci, #00ffa3) 45%, transparent),
+    0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+ * Gantt: zoom toolbar, resize handles, today marker, bar selection
+ * ========================================================================== */
+
+/* the zoom toolbar lives in the axis row's fixed spacer (left of the ruler) */
+.gt-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.gt-zoom-btn {
+  height: 20px;
+  min-width: 20px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: 5px;
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg-muted, #8a8a99);
+  font: 600 11px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+  transition: color var(--dock-anim, 120ms) ease, border-color var(--dock-anim, 120ms) ease;
+}
+
+.gt-zoom-btn:hover {
+  color: var(--dock-fg, #e6e6ef);
+  border-color: var(--dock-ci, #00ffa3);
+}
+
+.gt-zoom-btn:focus-visible {
+  outline: 2px solid var(--dock-ci, #00ffa3);
+  outline-offset: 1px;
+}
+
+.gt-zoom-label {
+  font: 600 10px/1 var(--dock-font, system-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--dock-fg-muted, #8a8a99);
+  min-width: 42px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* bar edge handles (resize start / end) — hover to reveal the grip */
+.gt-bar-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  cursor: ew-resize;
+  z-index: 2;
+  background: transparent;
+}
+
+.gt-handle-start {
+  left: 0;
+}
+
+.gt-handle-end {
+  right: 0;
+}
+
+.gt-bar-handle::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0);
+  transition: background var(--dock-anim, 120ms) ease;
+}
+
+.gt-bar:hover .gt-bar-handle::after,
+.gt-bar-handle:hover::after {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* the SELECTED bar: accent ring (the shared app-wide selection) */
+.gt-bar.gt-bar-selected {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 0 0 2px color-mix(in srgb, var(--dock-ci, #00ffa3) 70%, transparent);
+  filter: brightness(1.08);
+}
+
+/* the TODAY marker: a dashed accent line across the whole grid + a tag on
+   the axis (position/visibility resolved by layout()) */
+.gt-today-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed var(--dock-ci, #00ffa3);
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.gt-today-tag {
+  position: absolute;
+  bottom: 2px;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--dock-ci, #00ffa3);
+  color: #06130c;
+  font: 700 8px/1 var(--dock-font, system-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+}

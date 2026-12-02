@@ -1,0 +1,394 @@
+/*
+ * Period Calendar — styles
+ * =========================
+ * The period-marking calendar's structural styles (all `.pc-*` rules).
+ * Theming is split per the house contract:
+ *
+ *   - CHROME (backgrounds, borders, text, the today accent ring, focus
+ *     rings) flows exclusively through `--dock-*` variables — no hardcoded
+ *     colors.
+ *   - PERIOD band colors and band-label contrast colors are DATA (the
+ *     `CalendarPeriod.color` values from the context) and are applied as
+ *     inline styles by the component — this stylesheet never sees them.
+ *
+ * Layout contract with the component (period-calendar.ts):
+ *   .pc-root          the calendar shell (header + weekday row + grid)
+ *   .pc-header        month/title + navigation (wraps on narrow hosts)
+ *   .pc-title         "March 2026"
+ *   .pc-nav           prev / Today / next button group
+ *   .pc-nav-btn       square icon button (prev/next month)
+ *   .pc-today-btn     "Today" text button
+ *   .pc-body          horizontal scroll guard for very narrow hosts
+ *   .pc-weekdays      weekday label row (7-col grid, same template as grid)
+ *   .pc-weekday       one weekday label
+ *   .pc-grid          the 6x7 day-cell grid (role=grid)
+ *   .pc-week          one week row (display:contents → grid items flow)
+ *   .pc-cell          one day cell (role=gridcell)
+ *   .pc-cell-out      spillover day from the previous/next month (dimmed)
+ *   .pc-cell-selected modifier: the currently SELECTED day (accent ring)
+ *   .pc-cell-drag     modifier: covered by a live create/move/resize preview
+ *   .pc-hit           the full-cell day button (day number / icon inside)
+ *   .pc-cell-today    modifier on .pc-hit: accent ring around the numeral
+ *   .pc-cell-num      the day-number span
+ *   .pc-cell-icon     the icon-glyph wrapper (replaces the number)
+ *   .pc-cell-bands    the period band zone (bottom strip of the cell)
+ *   .pc-cell-bands-many  modifier: 4+ periods → striped zone (bg inline)
+ *   .pc-band          one period band (background inline = period color)
+ *   .pc-band-start    modifier: first day of the period (rounded left cap)
+ *   .pc-band-end      modifier: last day of the period (rounded right cap)
+ *   .pc-band-selected modifier: the SELECTED period (accent outline ring)
+ *   .pc-band-grab     modifier: draggable band/cap (move + resize cursors)
+ *   .pc-band-label    the period label chip on its first day (bonus)
+ *   .pc-strip         per-period hit strip over the striped zone (4+ case)
+ *   .pc-hint          the interaction hint footer line
+ *   .pc-drag-chip     the floating range chip during create/move/resize
+ *
+ * Architecture position: shared/reusable-ui/vanilla/styles (reusable
+ * presentation). Spec: docs/02-formal-architecture-specification.md §8.2,
+ * §14; docs/04 §12.
+ */
+
+.pc-root {
+  --pc-accent: var(--dock-ci, #00ffa3);
+  font-family: var(--dock-font, system-ui);
+  color: var(--dock-fg);
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  min-width: 0;
+  box-sizing: border-box;
+  position: relative; /* anchor for the floating drag chip */
+}
+.pc-root * {
+  box-sizing: border-box;
+}
+
+/* ---- header (title + navigation) — wraps on narrow hosts ---- */
+
+.pc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 1px;
+}
+
+.pc-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.pc-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pc-nav-btn,
+.pc-today-btn {
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--dock-border);
+  border-radius: 5px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg-muted);
+  font: 600 10px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+  transition: color var(--dock-anim, 120ms), border-color var(--dock-anim, 120ms),
+    background var(--dock-anim, 120ms);
+}
+
+.pc-today-btn {
+  padding: 0 8px;
+}
+
+.pc-nav-btn:hover,
+.pc-today-btn:hover {
+  color: var(--dock-fg);
+  border-color: var(--pc-accent);
+}
+
+.pc-nav-btn:focus-visible,
+.pc-today-btn:focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 1px;
+}
+
+.pc-nav-btn svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+/* ---- body: weekday row + month grid share one 7-column template ---- */
+
+.pc-body {
+  min-width: 0;
+  overflow-x: auto;
+  /* native scrollbars replaced globally by the overlay-scrollbar system */
+}
+
+.pc-weekdays,
+.pc-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(28px, 1fr));
+  gap: 3px;
+  min-width: 224px; /* 7 * 28px min cells — below that the body scrolls */
+}
+
+.pc-weekday {
+  padding: 2px 0 3px;
+  text-align: center;
+  font: 700 9px/1 var(--dock-font, system-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted);
+  user-select: none;
+}
+
+/* ---- day cells ---- */
+
+.pc-week {
+  display: contents;
+}
+
+.pc-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-width: 28px;
+  border-radius: 6px;
+}
+
+/* the full-cell day button: number/icon sits top-left, bands overlay the
+   bottom strip (the band zone is a SIBLING painted above the button, so
+   band pointer events never leak into the day button) */
+.pc-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 4px 0 0 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dock-fg);
+  font: 600 10px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+  transition: background var(--dock-anim, 120ms);
+}
+
+.pc-hit:hover {
+  background: var(--dock-bg-muted);
+}
+
+.pc-hit:focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: -2px;
+}
+
+.pc-cell-out .pc-hit {
+  color: var(--dock-fg-muted);
+}
+
+.pc-cell-num {
+  pointer-events: none;
+}
+
+/* spillover days read dimmed (their period tints dim too — see below) */
+.pc-cell-out .pc-cell-num {
+  opacity: 0.55;
+}
+
+/* the SELECTED day: accent ring + faint tint (the app's day selection,
+   mirrored from the context or the last local click) */
+.pc-cell-selected {
+  box-shadow: inset 0 0 0 1.5px var(--pc-accent);
+  background: color-mix(in srgb, var(--pc-accent) 10%, transparent);
+}
+
+/* cells covered by a LIVE create/move/resize preview: dashed accent ring */
+.pc-cell-drag {
+  box-shadow: inset 0 0 0 1.5px var(--pc-accent);
+  background: color-mix(in srgb, var(--pc-accent) 22%, transparent) !important;
+  border-radius: 6px;
+}
+
+/* today: accent ring around the numeral / icon badge */
+.pc-cell-today .pc-cell-num,
+.pc-cell-today .pc-cell-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  color: var(--pc-accent);
+  font-weight: 700;
+  box-shadow: 0 0 0 1.5px var(--pc-accent);
+  pointer-events: none;
+}
+
+.pc-cell-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -1px;
+  pointer-events: none;
+  color: var(--dock-fg);
+}
+
+.pc-cell-icon svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.pc-cell-out .pc-cell-icon {
+  opacity: 0.55;
+}
+
+/* ---- period bands (colors are inline data, never here) ---- */
+
+.pc-cell-bands {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  z-index: 1; /* above the day button, below nothing else */
+}
+
+.pc-cell-out .pc-cell-bands {
+  opacity: 0.45;
+}
+
+.pc-band {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  cursor: pointer;
+  border: 1px solid transparent; /* keeps the selected ring from jumping */
+}
+
+/* the SELECTED period: accent outline ring on every covered band/strip */
+.pc-band-selected {
+  border-color: var(--pc-accent) !important;
+  box-shadow: 0 0 0 1px var(--pc-accent);
+  filter: brightness(1.25);
+}
+
+/* draggable affordances: interior bands grab to MOVE, end caps resize */
+.pc-band-grab {
+  cursor: grab;
+}
+.pc-band-start.pc-band-grab {
+  cursor: ew-resize;
+}
+.pc-band-end.pc-band-grab:not(.pc-band-start) {
+  cursor: ew-resize;
+}
+.pc-band-grab:hover {
+  filter: brightness(1.2);
+}
+
+/* range caps: the first/last day of a period rounds off, interior days run
+   flush edge-to-edge so consecutive days read as ONE continuous range */
+.pc-band-start {
+  margin-left: 2px;
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.pc-band-end {
+  margin-right: 2px;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+/* period label chip on the range's first day (rendered only when the day
+   carries a single period, so the band is tall enough to host it) */
+.pc-band-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  font: 700 8px/1 var(--dock-font, system-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: inherit;
+}
+
+/* 4+ periods on one day: the zone itself is striped (background applied
+   inline from the period colors) and per-period transparent hit strips
+   keep every period individually clickable */
+.pc-cell-bands-many {
+  border-radius: 3px;
+}
+
+.pc-strip {
+  flex: 1 1 0;
+  min-height: 0;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.pc-strip:hover {
+  box-shadow: inset 0 0 0 1px var(--dock-fg);
+}
+
+/* ---- interaction hint footer + floating drag chip ---- */
+
+.pc-hint {
+  padding: 2px 1px 0;
+  font: 500 9px/1.4 var(--dock-font, system-ui);
+  color: var(--dock-fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+  opacity: 0.85;
+}
+
+/* the live range chip during create/move/resize drags — viewport-fixed so
+   it follows the pointer across the whole dock */
+.pc-drag-chip {
+  position: fixed;
+  z-index: 60;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--dock-bg-muted, #1a1a24);
+  border: 1px solid var(--pc-accent);
+  color: var(--dock-fg);
+  font: 700 10px/1 var(--dock-font, system-ui);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+
+/* ---- motion preference ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-hit,
+  .pc-nav-btn,
+  .pc-today-btn {
+    transition: none;
+  }
+}

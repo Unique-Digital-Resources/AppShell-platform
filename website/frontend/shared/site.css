@@ -1,0 +1,688 @@
+/*
+ * AppShell — website shared chrome styles.
+ *
+ * The site-wide design system shared by every website page (home, theme
+ * editor, components gallery, docs, roadmap): page scaffolding, the sticky
+ * header with primary navigation + download button, section bands, badges,
+ * buttons, the source-download card and the footer. All colors flow through
+ * the shared `--dock-*` theme variables (fallbacks below — the bootstrap
+ * re-applies the persisted theme at runtime, so the whole site follows the
+ * user's theme choice). Page-specific styles live in each page's own CSS.
+ *
+ * The LEGACY home page keeps its own self-contained home.css — these styles
+ * are the new shared system the redesigned pages are built on.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Shared theme variables (midnight fallbacks)                        */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --dock-bg: #0a0a0f;
+  --dock-bg-alt: #11111a;
+  --dock-bg-muted: #1a1a24;
+  --dock-fg: #e6e6ef;
+  --dock-fg-muted: #8a8a99;
+  --dock-border: #262633;
+  --dock-card: #13131c;
+  --dock-ci: #00ffa3;
+  --dock-ct: #6496ff;
+  --dock-ce: #ffaa40;
+  --dock-radius: 8px;
+  --dock-font: ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page shell                                                          */
+/* ------------------------------------------------------------------ */
+
+/* The page's OWN scrolling viewport (created by targets/web/bootstrap
+ * before mounting the page): the document never scrolls, and the
+ * auto-hide overlay-scrollbar system (installed on the host) renders the
+ * thumb — no native browser scrollbar is ever shown. */
+.ash-viewport {
+  height: 100vh;
+  height: 100dvh; /* mobile-safe dynamic viewport */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+.ash-page,
+.ash-page *,
+.ash-page *::before,
+.ash-page *::after {
+  box-sizing: border-box;
+}
+
+.ash-page {
+  --ash-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  min-height: 100%; /* of the scrolling viewport — footer rides the bottom on short pages */
+  display: flex;
+  flex-direction: column;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font-family: var(--dock-font);
+  font-size: 16px;
+  line-height: 1.6;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ash-page ::selection {
+  background: color-mix(in srgb, var(--dock-ci) 26%, transparent);
+}
+
+.ash-container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.ash-main {
+  flex: 1;
+}
+
+.ash-page a {
+  color: inherit;
+}
+
+.ash-page a:focus-visible,
+.ash-page button:focus-visible {
+  outline: 2px solid var(--dock-ct);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header + navigation                                                 */
+/* ------------------------------------------------------------------ */
+
+.ash-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(10, 10, 15, 0.84); /* fallback for color-mix */
+  background: color-mix(in srgb, var(--dock-bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--dock-border);
+}
+
+.ash-header-inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-height: 56px;
+  padding-block: 6px;
+}
+
+.ash-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  border-radius: 6px;
+}
+
+.ash-brand svg {
+  display: block;
+}
+
+.ash-logo-tile--a {
+  fill: var(--dock-ci);
+}
+
+.ash-logo-tile--d {
+  fill: var(--dock-ct);
+}
+
+.ash-logo-tile--b,
+.ash-logo-tile--c {
+  fill: color-mix(in srgb, var(--dock-fg) 32%, transparent);
+}
+
+.ash-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-left: auto;
+}
+
+.ash-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  color: var(--dock-fg-muted);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: 4px;
+  transition: color 140ms ease;
+}
+
+.ash-nav-link:hover {
+  color: var(--dock-fg);
+}
+
+.ash-nav-link.is-active {
+  color: var(--dock-fg);
+  font-weight: 600;
+}
+
+.ash-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--dock-ci), var(--dock-ct));
+}
+
+/* the link needs a positioning context for the active underline */
+.ash-nav-link {
+  position: relative;
+}
+
+/* "coming soon" chip after not-yet-shipped destinations */
+.ash-soon-chip {
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--dock-ce) 42%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dock-ce) 10%, transparent);
+  color: var(--dock-ce);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* the prominent download button (right side of the nav) */
+.ash-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, var(--dock-ci) 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dock-ci) 10%, transparent);
+  color: var(--dock-ci);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.ash-nav-cta:hover {
+  border-color: color-mix(in srgb, var(--dock-ci) 60%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 16%, transparent);
+  transform: translateY(-1px);
+}
+
+.ash-nav-cta svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* the mobile menu toggle (hidden on wide screens) */
+.ash-nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: 8px;
+  background: var(--dock-card);
+  color: var(--dock-fg);
+  cursor: pointer;
+}
+
+.ash-nav-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page hero (sub-page title band)                                     */
+/* ------------------------------------------------------------------ */
+
+.ash-page-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 64px 0 44px;
+  border-bottom: 1px solid var(--dock-border);
+}
+
+.ash-page-hero::before {
+  content: "";
+  position: absolute;
+  inset: -120px 0 auto 0;
+  height: 340px;
+  pointer-events: none;
+  background: radial-gradient(
+    520px 240px at 50% 0%,
+    color-mix(in srgb, var(--dock-ci) 7%, transparent),
+    transparent 70%
+  );
+}
+
+.ash-page-hero .ash-container {
+  position: relative;
+}
+
+.ash-page-hero .ash-kicker {
+  margin-bottom: 10px;
+}
+
+.ash-page-hero h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.ash-page-hero .ash-page-lead {
+  margin: 0;
+  max-width: 700px;
+  color: var(--dock-fg-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section bands                                                       */
+/* ------------------------------------------------------------------ */
+
+.ash-section {
+  padding: 64px 0;
+  scroll-margin-top: 80px;
+}
+
+.ash-section--rule {
+  border-top: 1px solid var(--dock-border);
+}
+
+.ash-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.ash-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted);
+}
+
+.ash-kicker::before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--dock-ci);
+}
+
+.ash-section[data-tone="ct"] .ash-kicker::before {
+  background: var(--dock-ct);
+}
+
+.ash-section[data-tone="ce"] .ash-kicker::before {
+  background: var(--dock-ce);
+}
+
+.ash-section[data-tone="fg"] .ash-kicker::before {
+  background: var(--dock-fg-muted);
+}
+
+.ash-section h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.ash-section-lead {
+  margin: 0;
+  max-width: 660px;
+  color: var(--dock-fg-muted);
+  font-size: 14.5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Badges                                                              */
+/* ------------------------------------------------------------------ */
+
+.ash-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ash-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: var(--dock-card);
+  color: var(--dock-fg-muted);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+}
+
+.ash-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dock-fg-muted);
+}
+
+.ash-badge--ci .ash-badge-dot {
+  background: var(--dock-ci);
+}
+
+.ash-badge--ct .ash-badge-dot {
+  background: var(--dock-ct);
+}
+
+.ash-badge--ce .ash-badge-dot {
+  background: var(--dock-ce);
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+/* ------------------------------------------------------------------ */
+
+.ash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 22px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: var(--dock-card);
+  color: var(--dock-fg);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.ash-btn:hover {
+  border-color: color-mix(in srgb, var(--dock-fg) 30%, transparent);
+  transform: translateY(-1px);
+}
+
+.ash-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ash-btn-primary {
+  border-color: color-mix(in srgb, var(--dock-ci) 45%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 14%, transparent);
+  color: var(--dock-ci);
+}
+
+.ash-btn-primary:hover {
+  border-color: color-mix(in srgb, var(--dock-ci) 65%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 20%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Source archive download card                                        */
+/* ------------------------------------------------------------------ */
+
+.ash-download {
+  display: grid;
+  grid-template-columns: minmax(280px, 430px) 1fr;
+  align-items: center;
+  gap: 6px 32px;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--dock-ci) 30%, transparent);
+  border-radius: var(--dock-radius);
+  background: color-mix(in srgb, var(--dock-ci) 6%, transparent);
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.ash-download:hover {
+  border-color: color-mix(in srgb, var(--dock-ci) 55%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 10%, transparent);
+  transform: translateY(-1px);
+}
+
+.ash-download:active {
+  transform: translateY(0);
+}
+
+.ash-download-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ash-download-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--dock-ci) 40%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 12%, transparent);
+  color: var(--dock-ci);
+}
+
+.ash-download-icon svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+
+.ash-download-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ash-download-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ash-download-meta {
+  font-family: var(--ash-mono);
+  font-size: 11px;
+  color: var(--dock-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.ash-download-note {
+  color: var(--dock-fg-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+/* ------------------------------------------------------------------ */
+
+.ash-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--dock-border);
+  background: color-mix(in srgb, var(--dock-bg-alt) 55%, var(--dock-bg));
+}
+
+.ash-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  padding-block: 24px;
+}
+
+.ash-footer-left {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dock-fg-muted);
+}
+
+.ash-footer-left strong {
+  color: var(--dock-fg);
+  font-weight: 600;
+}
+
+.ash-footer-right {
+  margin: 0;
+  font-family: var(--ash-mono);
+  font-size: 12px;
+  color: var(--dock-fg-muted);
+  opacity: 0.85;
+}
+
+.ash-footer-download {
+  color: var(--dock-ci);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--dock-ci) 35%, transparent);
+}
+
+.ash-footer-download:hover {
+  border-bottom-color: var(--dock-ci);
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+/* the nav collapses behind the menu toggle; the download button stays */
+@media (max-width: 860px) {
+  .ash-nav-toggle {
+    display: inline-flex;
+  }
+
+  .ash-nav {
+    display: none;
+  }
+
+  .ash-header.ash-nav-open .ash-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 10px 20px 16px;
+    background: var(--dock-bg-alt);
+    border-bottom: 1px solid var(--dock-border);
+    box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  .ash-header.ash-nav-open .ash-nav-link {
+    padding: 11px 10px;
+    font-size: 14.5px;
+    border-radius: 8px;
+  }
+
+  .ash-header.ash-nav-open .ash-nav-link:hover {
+    background: var(--dock-bg-muted);
+  }
+
+  .ash-header.ash-nav-open .ash-nav-link.is-active::after {
+    left: 10px;
+    right: 10px;
+    bottom: 4px;
+  }
+
+  .ash-nav-cta-label {
+    display: none;
+  }
+
+  .ash-nav-cta {
+    padding: 9px 11px;
+  }
+}
+
+@media (max-width: 680px) {
+  .ash-container {
+    padding: 0 20px;
+  }
+
+  .ash-section {
+    padding: 48px 0;
+  }
+
+  .ash-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ash-download {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion                                                      */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .ash-page,
+  .ash-page *,
+  .ash-page *::before,
+  .ash-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

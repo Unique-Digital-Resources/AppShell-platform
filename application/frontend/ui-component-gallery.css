@@ -1,0 +1,655 @@
+/* Application Frontend — UI component gallery previews (settings panel)
+ * ======================================================================
+ * Miniature reflective mockups of the app's reusable UI components, mounted
+ * in the settings panel's UI Components tab. Each preview re-renders from
+ * the current settings so option edits update the mockup live.
+ * Class names are a contract with ui-component-gallery.ts. */
+
+.uicpv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 130px;
+  max-width: 320px;
+  overflow: hidden;
+}
+
+/* ---- docking workspace mockup ---- */
+
+.uicpv-dock {
+  width: 100%;
+  max-width: 280px;
+}
+.uicpv-row {
+  display: flex;
+  width: 100%;
+  height: 120px;
+  gap: 0;
+}
+.uicpv-panel {
+  position: relative;
+  flex: 1 1 50%;
+  min-width: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: var(--dock-bg-alt);
+  overflow: hidden;
+}
+.uicpv-panel-title {
+  position: absolute;
+  top: 4px;
+  left: 7px;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted);
+}
+.uicpv-splitter {
+  flex: 0 0 auto;
+  align-self: stretch;
+  margin: 0 1px;
+  border-radius: 2px;
+  background: var(--dock-border);
+  transition: width 120ms ease;
+}
+/* horizontal (bar ⇄ content) variant — mirrors the vertical one */
+.uicpv-splitter-h {
+  margin: 0;
+  align-self: auto;
+  width: auto;
+  transition: height 120ms ease;
+}
+.uicpv-splitter:hover {
+  background: var(--dock-ci);
+}
+.uicpv-col {
+  flex: 1 1 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.uicpv-tabsbar {
+  display: flex;
+  gap: 3px;
+  padding: 3px 4px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px 6px 0 0;
+  border-bottom: none;
+  background: var(--dock-bg-muted);
+}
+.uicpv-tab {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  color: var(--dock-fg-muted);
+  background: transparent;
+}
+.uicpv-tab.on {
+  background: var(--dock-bg-alt);
+  color: var(--dock-fg);
+  border: 1px solid var(--dock-border);
+}
+.uicpv-panel.grow {
+  flex: 1 1 auto;
+}
+.uicpv-float {
+  position: absolute;
+  right: 7px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border: 1px solid var(--dock-ce);
+  border-radius: 5px;
+  background: var(--dock-card);
+  color: var(--dock-fg);
+  font-size: 9px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- color ramps / ranges ---- */
+
+.uicpv-ramp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.uicpv-ramp.v {
+  height: 150px;
+  align-items: stretch;
+  justify-content: center;
+}
+.uicpv-ramp-track {
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  transition: height 120ms ease, width 120ms ease;
+}
+.uicpv-ramp-stop {
+  /* the UNIFIED thumb look, in CSS: a white outer halo ring, a dark mid
+   * ring and a TRANSPARENT center (the track's gradient shows through) */
+  position: absolute;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(0, 0, 0, 0.72);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+  background: transparent;
+}
+.uicpv-ramp-stop.on {
+  /* active: the accent-colored thickened ring + an accent halo ring */
+  border-color: var(--dock-ci);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.95),
+    0 0 0 3px color-mix(in srgb, var(--dock-ci) 90%, transparent);
+}
+.uicpv-ranges {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 260px;
+}
+.uicpv-range-track {
+  position: relative;
+  border-radius: 6px;
+  transition: height 120ms ease;
+}
+.uicpv-range-thumb {
+  /* the UNIFIED thumb look, in CSS (see .uicpv-ramp-stop) */
+  position: absolute;
+  box-sizing: border-box;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(0, 0, 0, 0.72);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+  background: transparent;
+  transform: translateY(-50%);
+}
+
+/* the center snap marker: a 2px dark tick with a 1px light core at 50% —
+ * always shown in the previews (h = across a horizontal track) */
+.uicpv-center-tick {
+  position: absolute;
+  pointer-events: none;
+}
+.uicpv-center-tick.h {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.uicpv-center-tick.h::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.5px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.uicpv-center-tick.v {
+  left: 0;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.uicpv-center-tick.v::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.5px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* the combined fills mock: the 3-segment toggle + range tracks */
+.uicpv-fills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 240px;
+}
+.uicpv-fills-toggle {
+  display: flex;
+  gap: 4px;
+}
+.uicpv-fillmode {
+  flex: 1 1 auto;
+  padding: 3px 8px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg-muted);
+  font-size: 9.5px;
+  text-align: center;
+}
+.uicpv-fillmode.on {
+  border-color: var(--dock-ci);
+  background: color-mix(in srgb, var(--dock-ci) 20%, var(--dock-bg-muted));
+  color: var(--dock-fg);
+}
+
+/* ---- static mockups ---- */
+
+.uicpv-static {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.uicpv-svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+}
+.uicpv-node {
+  fill: var(--dock-bg-muted);
+  stroke: var(--dock-border);
+  stroke-width: 1.3;
+}
+.uicpv-node.on {
+  stroke: var(--dock-ci);
+  fill: color-mix(in srgb, var(--dock-ci) 14%, var(--dock-bg-muted));
+}
+
+/* track editor */
+.uicpv-ate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 260px;
+}
+.uicpv-ate-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.uicpv-ate-label {
+  flex: 0 0 58px;
+  font-size: 9.5px;
+  color: var(--dock-fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uicpv-ate-lane {
+  position: relative;
+  flex: 1 1 auto;
+  height: 14px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dock-bg-muted) 60%, transparent);
+  border: 1px solid var(--dock-border);
+}
+.uicpv-kf {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--dock-ci);
+  border-radius: 1px;
+}
+.uicpv-playhead {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 72px;
+  width: 1.5px;
+  background: var(--dock-ct);
+}
+
+/* layers / effects rows */
+.uicpv-layers,
+.uicpv-fx {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  max-width: 190px;
+}
+.uicpv-layer,
+.uicpv-fx-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: var(--dock-bg-muted);
+  font-size: 10.5px;
+}
+.uicpv-layer.deep {
+  margin-left: 16px;
+}
+.uicpv-glyph {
+  color: var(--dock-fg-muted);
+  font-size: 9px;
+}
+.uicpv-layer-name {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uicpv-eye {
+  color: var(--dock-fg-muted);
+  font-size: 10px;
+}
+.uicpv-eye.off {
+  opacity: 0.4;
+}
+
+/* scene tree */
+.uicpv-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  max-width: 180px;
+}
+.uicpv-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+}
+.uicpv-tree-row:hover {
+  background: var(--dock-bg-muted);
+}
+.uicpv-twisty {
+  color: var(--dock-fg-muted);
+  font-size: 9px;
+}
+.uicpv-tree-name {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uicpv-tag {
+  padding: 1px 6px;
+  border: 1px solid var(--dock-border);
+  border-radius: 8px;
+  font-size: 8.5px;
+  color: var(--dock-fg-muted);
+}
+
+/* object properties */
+.uicpv-objp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 210px;
+}
+.uicpv-objp-group {
+  border: 1px solid var(--dock-border);
+  border-radius: 7px;
+  padding: 7px 9px;
+  background: var(--dock-bg-muted);
+}
+.uicpv-objp-title {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--dock-fg-muted);
+}
+.uicpv-objp-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+}
+.uicpv-objp-lbl {
+  flex: 0 0 20px;
+  font-size: 9.5px;
+  color: var(--dock-fg-muted);
+}
+.uicpv-objp-input {
+  flex: 1 1 auto;
+  height: 15px;
+  border: 1px solid var(--dock-border);
+  border-radius: 4px;
+  background: var(--dock-bg-alt);
+}
+.uicpv-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dock-fg-muted);
+}
+.uicpv-dot.on {
+  background: var(--dock-ci);
+  border-color: var(--dock-ci);
+}
+
+/* board tools */
+.uicpv-tools {
+  display: flex;
+  gap: 5px;
+}
+.uicpv-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg-muted);
+  font-size: 11px;
+}
+.uicpv-tool:hover {
+  color: var(--dock-fg);
+}
+
+/* swatches grid */
+.uicpv-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 22px);
+  gap: 5px;
+}
+.uicpv-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+.uicpv-swatch.on {
+  outline: 2px solid var(--dock-ci);
+  outline-offset: 1px;
+}
+
+/* canvases (wheel / circle / board) */
+.uicpv-canvas {
+  border-radius: 8px;
+}
+
+/* ---- team app mockups (kanban / gantt / calendar / table / geo) ---- */
+
+.uicpv-kanban {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  max-width: 280px;
+}
+.uicpv-kb-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid var(--dock-border);
+  border-radius: 7px;
+  background: var(--dock-bg-muted);
+}
+.uicpv-kb-title {
+  font-size: 8.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.uicpv-kb-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 7px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: var(--dock-bg-alt);
+  font-size: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.uicpv-kb-avatars {
+  color: var(--dock-fg-muted);
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.uicpv-gantt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  max-width: 250px;
+}
+.uicpv-gantt-ruler {
+  display: flex;
+  border-bottom: 1px solid var(--dock-border);
+  padding-bottom: 2px;
+}
+.uicpv-gantt-tick {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: 7.5px;
+  color: var(--dock-fg-muted);
+}
+.uicpv-gantt-row {
+  position: relative;
+  height: 13px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dock-bg-muted) 55%, transparent);
+}
+.uicpv-gantt-bar {
+  position: absolute;
+  top: 1.5px;
+  bottom: 1.5px;
+  border-radius: 4px;
+  opacity: 0.75;
+}
+
+.uicpv-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 17px);
+  gap: 2px;
+}
+.uicpv-cal-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 17px;
+  border-radius: 4px;
+  font-size: 8px;
+  color: var(--dock-fg-muted);
+  background: var(--dock-bg-muted);
+}
+.uicpv-cal-day.band-a {
+  background: color-mix(in srgb, var(--dock-ci) 45%, var(--dock-bg-muted));
+  color: var(--dock-fg);
+}
+.uicpv-cal-day.band-b {
+  background: color-mix(in srgb, var(--dock-ct) 40%, var(--dock-bg-muted));
+  color: var(--dock-fg);
+}
+.uicpv-cal-day.marked::after {
+  content: "•";
+  margin-left: 1px;
+  color: var(--dock-ci);
+}
+
+.uicpv-table {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  max-width: 240px;
+}
+.uicpv-table-row {
+  display: flex;
+  gap: 2px;
+}
+.uicpv-table-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 17px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--dock-border);
+  border-radius: 3px;
+  background: var(--dock-bg-muted);
+  font-size: 8.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.uicpv-table-row.head .uicpv-table-cell,
+.uicpv-table-cell.rowh {
+  background: var(--dock-bg-alt);
+  color: var(--dock-fg-muted);
+  font-weight: 600;
+  justify-content: center;
+}
+.uicpv-table-cell.fx {
+  color: var(--dock-ok, #3f9c58);
+}
+.uicpv-table-cell.sel {
+  outline: 1.5px solid var(--dock-ci);
+  outline-offset: -1.5px;
+}
+
+.uicpv-geo {
+  display: flex;
+  gap: 6px;
+}
+.uicpv-geo-list {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--dock-border);
+  border-radius: 7px;
+  background: var(--dock-bg-muted);
+}
+.uicpv-geo-item {
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-size: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uicpv-geo-item.on {
+  background: var(--dock-bg-alt);
+  outline: 1.5px solid var(--dock-ci);
+}

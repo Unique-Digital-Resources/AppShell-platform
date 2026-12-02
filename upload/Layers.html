@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LayerStudio Pro</title>
+<style>
+:root {
+    --bg:      #1a1a1c;
+    --panel:   #232325;
+    --header:  #2c2c2e;
+    --box:     #1e1e20;
+    --input:   #333335;
+    --accent:  #0a84ff;
+    --accent2: rgba(10,132,255,.15);
+    --main:    #e0e0e0;
+    --dim:     #888;
+    --muted:   #555;
+    --border:  #333;
+    --border2: #444;
+    --hover:   rgba(255,255,255,.04);
+    --group-ln:#383838;
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;}
+body{font-family:'SF Pro Text','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--main);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Layout ── */
+main{flex:1;display:flex;overflow:hidden;}
+
+/* ── Canvas ── */
+.canvas-area{flex:1;background:#0f0f11;display:flex;justify-content:center;align-items:center;position:relative;}
+.canvas-wrap{box-shadow:0 10px 50px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06);}
+canvas{display:block;cursor:crosshair;
+  background:#fff;
+  background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);
+  background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0;}
+.brush-bar{position:absolute;top:12px;left:12px;background:rgba(16,16,18,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:6px;padding:7px 12px;display:flex;gap:12px;align-items:center;font-size:.7rem;color:var(--dim);}
+.brush-bar label{display:flex;align-items:center;gap:5px;}
+.brush-bar input[type=color]{width:24px;height:20px;padding:0;border:none;border-radius:3px;cursor:pointer;background:none;}
+.brush-bar input[type=number]{width:44px;background:var(--input);border:1px solid var(--border);color:var(--main);padding:2px 5px;border-radius:3px;font-size:.7rem;outline:none;}
+
+/* ── Layers Panel ── */
+.panel{width:320px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+
+/* Panel header */
+.ph{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-bottom:1px solid var(--border);font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--muted);flex-shrink:0;position:relative;}
+.ph-acts{display:flex;align-items:center;gap:2px;}
+.ib{width:26px;height:26px;background:transparent;border:1px solid transparent;border-radius:4px;color:var(--dim);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.75rem;transition:all .12s;}
+.ib:hover{background:var(--input);border-color:var(--border2);color:var(--main);}
+.ib svg{width:13px;height:13px;fill:currentColor;pointer-events:none;}
+.add-grp{display:flex;}
+.add-grp .ib:first-child{border-radius:4px 0 0 4px;border-right:none;background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.1rem;font-weight:300;width:28px;}
+.add-grp .ib:first-child:hover{background:#1a8fff;}
+.add-grp .ib:last-child{border-radius:0 4px 4px 0;font-size:.6rem;width:16px;}
+
+/* type dropdown */
+.type-dd{position:absolute;top:calc(100% + 2px);right:6px;background:var(--box);border:1px solid var(--border2);box-shadow:0 8px 24px rgba(0,0,0,.6);border-radius:6px;display:none;flex-direction:column;min-width:120px;z-index:200;overflow:hidden;}
+.type-dd.open{display:flex;}
+.dd-item{padding:8px 11px;font-size:.73rem;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--main);transition:background .1s;}
+.dd-item:hover{background:var(--accent);color:#fff;}
+.dd-item svg{width:13px;height:13px;fill:currentColor;flex-shrink:0;}
+
+/* ── Properties ── */
+.props{padding:8px 10px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+.pr{display:flex;align-items:center;gap:6px;font-size:.7rem;}
+.pl{width:38px;color:var(--dim);flex-shrink:0;font-size:.66rem;letter-spacing:.03em;}
+.ti{flex:1;background:var(--input);border:1px solid var(--border);border-radius:3px;color:var(--main);padding:3px 7px;font-size:.7rem;outline:none;transition:border-color .12s;}
+.ti:focus{border-color:var(--accent);}
+.ig{flex:1;height:23px;background:var(--input);border:1px solid var(--border);border-radius:3px;display:flex;align-items:center;overflow:hidden;}
+.dv{flex:1;padding:0 5px;font-size:.66rem;color:var(--main);display:flex;gap:3px;overflow-x:auto;align-items:center;scrollbar-width:none;}
+.dv::-webkit-scrollbar{display:none;}
+.lchip{background:#333;border:1px solid #484848;color:#ccc;padding:1px 5px;border-radius:3px;font-size:.6rem;white-space:nowrap;cursor:pointer;}
+.lchip:hover{background:#3d3d3d;}
+.cb{width:23px;height:100%;border:none;background:#3a3a3c;border-left:1px solid var(--border);color:#aaa;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.7rem;flex-shrink:0;transition:background .12s;}
+.cb:hover{background:#484848;}
+select.cs{background:var(--input);border:1px solid var(--border);color:var(--main);font-size:.68rem;padding:3px 4px;border-radius:3px;width:88px;flex-shrink:0;outline:none;}
+.ops{-webkit-appearance:none;width:100%;height:3px;background:#3a3a3c;border-radius:2px;outline:none;}
+.ops::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--main);cursor:pointer;}
+.ov{font-size:.63rem;color:var(--dim);width:25px;text-align:right;}
+
+/* Split row for Labels & Color */
+.pr-split{display:flex;gap:8px;}
+.pr-split .pr{padding:0;gap:4px;flex:1;}
+.pr-split .pl{width:32px;}
+
+/* manage box */
+.mb{background:var(--box);border-bottom:1px solid var(--border);padding:8px;display:none;}
+.mh{font-size:.65rem;color:var(--dim);margin-bottom:6px;}
+.mg{display:flex;flex-wrap:wrap;gap:5px;max-height:70px;overflow-y:auto;margin-bottom:5px;}
+.mi{font-size:.68rem;padding:2px 6px;background:var(--input);border:1px solid var(--border);border-radius:3px;display:flex;align-items:center;gap:5px;cursor:pointer;}
+.mi:hover{background:#3a3a3c;}
+.mi.on{border-color:var(--accent);background:var(--accent2);color:#fff;}
+.mx{color:#ff5555;font-weight:700;cursor:pointer;line-height:1;}
+.mx:hover{color:#ff7777;}
+.ag{font-size:.68rem;padding:2px 8px;background:#1a1a1c;border:1px dashed #484848;border-radius:3px;cursor:pointer;color:#666;}
+.ag:hover{color:#fff;border-color:#888;}
+.ci{display:none;margin-top:7px;padding-top:7px;border-top:1px solid var(--border);}
+.cib{display:flex;align-items:center;gap:5px;}
+.cin{flex:1;background:#111;border:1px solid var(--border);color:#fff;padding:4px 6px;font-size:.7rem;border-radius:3px;outline:none;}
+.cin:focus{border-color:var(--accent);}
+.cc{background:var(--accent);border:none;color:#fff;width:24px;height:24px;border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;}
+.cpv{width:100%;height:18px;border-radius:3px;border:1px solid #555;margin-bottom:7px;}
+input[type=range]{-webkit-appearance:none;width:100%;background:transparent;margin-bottom:6px;cursor:pointer;}
+input[type=range]:focus{outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:12px;width:12px;border-radius:50%;background:#fff;border:1px solid #666;margin-top:-4.5px;}
+input[type=range]::-webkit-slider-runnable-track{width:100%;height:3px;border-radius:2px;background:#3a3a3c;}
+#hueR::-webkit-slider-runnable-track{background:linear-gradient(to right,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%);}
+
+/* ── Filter bar ── */
+.fb{height:31px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 8px;gap:4px;flex-shrink:0;}
+.fl{color:var(--muted);font-size:.62rem;letter-spacing:.07em;}
+select.fs{background:var(--box);border:1px solid var(--border);color:var(--main);font-size:.65rem;padding:2px 3px;border-radius:3px;outline:none;}
+.fc{width:22px;height:22px;background:transparent;border:none;color:var(--muted);cursor:pointer;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.7rem;}
+.fc:hover{background:var(--input);color:var(--main);}
+
+/* Custom Select Dropdown (for Color Filter) */
+.csd{position:relative;width:78px;height:22px;background:var(--box);border:1px solid var(--border);border-radius:3px;font-size:.65rem;cursor:pointer;outline:none;}
+.csd-hd{padding:2px 18px 2px 5px;height:100%;display:flex;align-items:center;gap:4px;overflow:hidden;}
+.csd-txt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--main);}
+.csd-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;display:none;border:1px solid rgba(255,255,255,.2);}
+.csd::after{content:'▾';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.6rem;pointer-events:none;}
+.csd-list{position:absolute;top:100%;left:-1px;right:-1px;background:var(--box);border:1px solid var(--border2);border-radius:3px;margin-top:2px;display:none;flex-direction:column;z-index:100;max-height:150px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.5);}
+.csd.open .csd-list{display:flex;}
+.csd-item{padding:4px 6px;display:flex;align-items:center;gap:6px;transition:background .1s;}
+.csd-item:hover{background:var(--hover);}
+.csd-item.on{background:var(--accent2);color:#fff;}
+.csd-item-swatch{width:12px;height:12px;border-radius:2px;border:1px solid rgba(255,255,255,.2);flex-shrink:0;}
+.csd-item.txt-only{padding-left:18px;}
+
+/* ── Layer list ── */
+.ll{
+    flex:1;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:8px;
+    position:relative; /* needed for absolute drag-line */
+}
+.ll::-webkit-scrollbar{width:4px;}
+.ll::-webkit-scrollbar-thumb{background:#333;border-radius:2px;}
+
+/* ── Drag indicator line ── */
+.drag-line{
+    position:absolute;
+    left:6px;
+    right:6px;
+    height:2px;
+    background:var(--accent);
+    border-radius:2px;
+    pointer-events:none;
+    display:none;
+    z-index:200;
+    box-shadow:0 0 8px rgba(10,132,255,.7);
+    transition:top .05s ease;
+}
+.drag-line::before{
+    content:'';
+    position:absolute;
+    left:-3px;
+    top:50%;
+    transform:translateY(-50%);
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 6px rgba(10,132,255,.9);
+}
+.drag-line::after{
+    content:'';
+    position:absolute;
+    right:-3px;
+    top:50%;
+    transform:translateY(-50%);
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 6px rgba(10,132,255,.9);
+}
+
+/* ── Group drop-target highlight ── */
+.grp-drop-target{
+    outline:2px solid var(--accent) !important;
+    outline-offset:-2px;
+    background:rgba(10,132,255,.18) !important;
+}
+/* Glow on the group box when it's a drop target */
+.grp-box.grp-box-drop{
+    outline:2px solid var(--accent);
+    outline-offset:-1px;
+    background-color:rgba(10,132,255,.12) !important;
+}
+
+/* ── Layer card ── */
+.li{
+    display:grid;
+    grid-template-columns:60px 32px 1fr 36px;
+    column-gap:6px;
+    padding:0 8px 0 8px;
+    
+    border:1px solid var(--border);
+    border-left:3px solid #444;
+    border-radius:4px;
+    
+    cursor:pointer;
+    position:relative;
+    align-items:center;
+    
+    min-height: 0;
+    
+    transition:background .1s, border-color .1s;
+    
+    background-color: color-mix(in srgb, var(--c-tag, transparent) 12%, transparent);
+}
+.li:hover{background-color: color-mix(in srgb, var(--c-tag, transparent) 20%, transparent);}
+.li.sel{
+  border-width: 2px;
+  border-left-width: 3px;
+  border-top-color:#666;
+  border-right-color:#666;
+  border-bottom-color:#666;
+}
+.li.act{
+  border-width: 2px;
+  border-left-width: 3px;
+  border-top-color:var(--accent);
+  border-right-color:var(--accent);
+  border-bottom-color:var(--accent);
+}
+
+/* ── Column 1: Action Icons ── */
+.c1{
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    height:100%;
+    background:rgba(0,0,0,0.15);
+    border-radius:4px;
+    padding:6px 4px;
+    margin:4px 0;
+}
+
+.vt{width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:var(--dim);transition:all .1s;flex-shrink:0;cursor:pointer;}
+.vt:hover{color:var(--main);background:rgba(255,255,255,.06);}
+.vt.hid{opacity:.3;}
+.vt svg{width:11px;height:11px;fill:currentColor;}
+
+.lk{width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:var(--dim);transition:all .1s;flex-shrink:0;cursor:pointer;}
+.lk:hover{color:var(--main);background:rgba(255,255,255,.06);}
+.lk.on{color:var(--accent);}
+.lk svg{width:11px;height:11px;fill:currentColor;}
+
+.eb{width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:var(--dim);transition:all .1s;flex-shrink:0;cursor:pointer;}
+.eb:hover{color:var(--main);background:rgba(255,255,255,.06);}
+.eb svg{width:10px;height:10px;fill:currentColor;}
+
+/* col 2 */
+.c2{display:flex;align-items:center;justify-content:center;}
+.th{width:30px;height:30px;border-radius:3px;border:1px solid rgba(255,255,255,.1);overflow:hidden;flex-shrink:0;
+  background:#fff;
+  background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);
+  background-size:8px 8px;background-position:0 0,0 4px,4px -4px,-4px 0;}
+.th img{width:100%;height:100%;object-fit:cover;display:block;}
+.th.gt{background:var(--box);border-style:dashed;border-color:#444;}
+
+/* col 3 */
+.c3{display:flex;flex-direction:column;justify-content:center;gap:1px;overflow:hidden;min-width:0;}
+.ln{font-size:.7rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--main);line-height:1.2;}
+.lm{font-size:.58rem;color:var(--dim);white-space:nowrap;}
+.ltags{display:flex;flex-wrap:wrap;gap:2px;margin-top:1px;}
+.tb{font-size:.5rem;padding:0px 3px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--dim);}
+
+/* ── Column 4: Detail Grid ── */
+.c4{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 3px;
+    padding: 2px;
+    height: 32px;
+    width: 32px;
+    overflow: hidden;
+}
+.c4-cell{
+    background: rgba(255,255,255,0.03);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dim);
+}
+.c4-cell svg{
+    width: 8px;
+    height: 8px;
+    fill: currentColor;
+}
+.c4-cell.active {
+    color: var(--accent);
+    background: rgba(10, 132, 255, 0.1);
+}
+
+/* color-tagged text adjustment */
+.li.ct .ln{color:inherit;}
+.li.ct .lm,.li.ct .tb{opacity:.7;}
+
+/* drag ghost */
+.li.dng{opacity:.35;pointer-events:none;}
+
+/* ── Group Isolation Box ── */
+.grp-box{
+    margin:0 0 4px 0;
+    background-color: color-mix(in srgb, var(--c-tag, transparent) 25%, rgba(30, 30, 30, 0.8));
+    border-radius:6px;
+    border-left: 4px solid var(--c-tag);
+    border-top:1px solid rgba(255,255,255,0.05);
+    border-right:1px solid rgba(255,255,255,0.05);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    padding:0 0 4px 0;
+    display:flex;
+    flex-direction:column;
+    transition: outline .1s, background-color .1s;
+}
+
+.grp-box > .li.grp-hdr {
+    margin:0;
+    border-radius:6px 6px 0 0;
+    border-left-width:0;
+    background: rgba(255,255,255,0.05);
+}
+
+.grp-box > .li {
+    margin:2px 12px 0 12px;
+    border-left-width:2px;
+}
+
+/* toast */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(6px);background:rgba(22,22,24,.95);backdrop-filter:blur(8px);border:1px solid var(--border2);color:var(--main);padding:6px 14px;border-radius:6px;font-size:.75rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:500;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* empty */
+.empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:.75rem;}
+</style>
+</head>
+<body>
+<main>
+    <!-- Canvas -->
+    <div class="canvas-area">
+        <div class="brush-bar">
+            <label>Color <input type="color" id="bCol" value="#ff3b30"></label>
+            <label>Size <input type="number" id="bSz" value="5" min="1" max="100"></label>
+        </div>
+        <div class="canvas-wrap">
+            <canvas id="mc" width="600" height="400"></canvas>
+        </div>
+    </div>
+
+    <!-- Panel -->
+    <div class="panel">
+
+        <!-- Header -->
+        <div class="ph">
+            <span>LAYERS</span>
+            <div class="ph-acts">
+                <button class="ib" title="Group Selected  Ctrl+G" onclick="app.group()">
+                    <svg viewBox="0 0 24 24"><path d="M3 5h2V3c-1.1 0-2 .9-2 2zm0 8h2v-2H3v2zm4 8h2v-2H7v2zM3 9h2V7H3v2zm10-6h-2v2h2V3zm6 0v2h2c0-1.1-.9-2-2-2zM5 21v-2H3c0 1.1.9 2 2 2zm-2-4h2v-2H3v2zM9 3H7v2h2V3zm2 18h2v-2h-2v2zm8-8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2zm0-12h2V7h-2v2zm0 8h2v-2h-2v2zm-4 4h2v-2h-2v2zm0-16h2V3h-2v2zM7 17h10V7H7v10zm2-8h6v6H9V9z"/></svg>
+                </button>
+                <button class="ib" title="Ungroup" onclick="app.ungroup()">
+                    <svg viewBox="0 0 24 24"><path d="M3 5h2V3c-1.1 0-2 .9-2 2zm0 8h2v-2H3v2zm4 8h2v-2H7v2zM3 9h2V7H3v2zm10-6h-2v2h2V3zm6 0v2h2c0-1.1-.9-2-2-2zM5 21v-2H3c0 1.1.9 2 2 2zm-2-4h2v-2H3v2zM9 3H7v2h2V3zm2 18h2v-2h-2v2zm8-8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2zm0-12h2V7h-2v2zm0 8h2v-2h-2v2zm-4 4h2v-2h-2v2zm0-16h2V3h-2v2z"/></svg>
+                </button>
+                <div class="add-grp" style="position:relative;">
+                    <button class="ib" title="New Layer" onclick="app.add(null,'raster')">+</button>
+                    <button class="ib" title="Layer type" onclick="app.toggleDD()">▾</button>
+                    <div id="typeDD" class="type-dd">
+                        <div class="dd-item" onclick="app.add(null,'raster')">
+                            <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>Raster
+                        </div>
+                        <div class="dd-item" onclick="app.add(null,'vector')">
+                            <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-1.34-1.34-3.75-3.75-1.34 1.34c-.39.39-.39 1.02 0 1.41l.92.92-8.79 8.79-1.42-1.41L2.29 13.12l1.41 1.42 8.79-8.79.92.92c.39.39 1.02.39 1.41 0l2.12-2.12 5.16 5.16-2.12 2.12a.9959.9959 0 000 1.41l.92.92c.39.39 1.02.39 1.41 0L21 11.4l-1.41-1.41-1.29 1.3-2.12-2.12 1.29-1.29c.39-.39.39-1.03.24-1.84z"/></svg>Vector
+                        </div>
+                        <div class="dd-item" onclick="app.add(null,'typography')">
+                            <svg viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4H2.5zm19 5h-9v3h3v7h3v-7h3V9z"/></svg>Text
+                        </div>
+                        <div class="dd-item" onclick="app.add(null,'3d')">
+                            <svg viewBox="0 0 24 24"><path d="M11.5 2.5L2 7.5l9.5 5 9.5-5-9.5-5zm-9.5 7l9.5 5 9.5-5v7l-9.5 5-9.5-5v-7z"/></svg>3D
+                        </div>
+                    </div>
+                </div>
+                <button class="ib" title="Delete" onclick="app.del()">
+                    <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                </button>
+                <button class="ib" title="Merge Down" onclick="app.mergeDown()">
+                    <svg viewBox="0 0 24 24"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Properties -->
+        <div class="props">
+            <div class="pr">
+                <span class="pl">Name</span>
+                <input type="text" id="pName" class="ti" placeholder="–" oninput="app.setProp('name',this.value)">
+            </div>
+            <div class="pr" style="gap:5px;">
+                <span class="pl">Opac</span>
+                <input type="range" id="pOp" class="ops" min="0" max="100" value="100" oninput="app.setProp('opacity',this.value);document.getElementById('ov').textContent=this.value+'%';" style="flex:1;">
+                <span id="ov" class="ov">100%</span>
+                <select id="pBlend" class="cs" onchange="app.setProp('blendMode',this.value)">
+                    <option value="source-over">Normal</option>
+                    <option value="multiply">Multiply</option>
+                    <option value="screen">Screen</option>
+                    <option value="overlay">Overlay</option>
+                    <option value="darken">Darken</option>
+                    <option value="lighten">Lighten</option>
+                </select>
+            </div>
+            <div class="pr-split">
+                <div class="pr">
+                    <span class="pl">Labels</span>
+                    <div class="ig"><div class="dv" id="lblDisp"></div><button class="cb" onclick="app.toggleBox('label')">⊞</button></div>
+                </div>
+                <div class="pr">
+                    <span class="pl">Color</span>
+                    <div class="ig"><div class="dv" id="colDisp"></div><button class="cb" onclick="app.toggleBox('color')">⊞</button></div>
+                </div>
+            </div>
+            <div id="lbBox" class="mb">
+                <div class="mh">Manage Labels</div>
+                <div class="mg" id="lbList"></div>
+                <div id="lbNew" class="ci"><div class="cib"><input type="text" id="lbInput" class="cin" placeholder="Label name…" onkeydown="if(event.key==='Enter')app.addLabel()"><button class="cc" onclick="app.addLabel()">✓</button></div></div>
+            </div>
+            <div id="colBox" class="mb">
+                <div class="mh">Manage Colors</div>
+                <div class="mg" id="colList"></div>
+                <div id="colNew" class="ci">
+                    <div id="cpv" class="cpv"></div>
+                    <input type="range" id="hueR" min="0" max="360" value="0" oninput="app.updateCP()">
+                    <input type="range" id="litR" min="0" max="100" value="50" oninput="app.updateCP()">
+                    <button class="cc" style="width:100%;height:23px;font-size:.7rem;" onclick="app.addColor()">+ Add Color</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="fb">
+            <span class="fl">FILTER</span>
+            <select id="ftType" class="fs" style="width:78px;" onchange="app.filt('type',this.value)">
+                <option value="">All Types</option>
+                <option value="raster">Raster</option>
+                <option value="vector">Vector</option>
+                <option value="typography">Text</option>
+                <option value="3d">3D</option>
+                <option value="group">Groups</option>
+            </select>
+            <div id="ftCol" class="csd" tabindex="0" onclick="app.toggleCSD(this)">
+                <div class="csd-hd">
+                    <div class="csd-swatch"></div>
+                    <span class="csd-txt">All Colors</span>
+                </div>
+                <div class="csd-list"></div>
+            </div>
+            
+            <select id="ftLbl" class="fs" style="flex:1;" onchange="app.filt('label',this.value)"><option value="">All Labels</option></select>
+            <button class="fc" onclick="app.clearFilt()" title="Clear">✕</button>
+        </div>
+
+        <!-- List -->
+        <div class="ll" id="ll"></div>
+    </div>
+</main>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ── Icons ── */
+const IC = {
+    eye:`<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>`,
+    eyeoff:`<svg viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.804 11.804 0 001 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>`,
+    raster:`<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`,
+    vector:`<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-1.34-1.34-3.75-3.75-1.34 1.34c-.39.39-.39 1.02 0 1.41l.92.92L7.41 17.41l-1.42-1.41L2.29 13.12l1.41 1.42L12.49 5.75l.92.92c.39.39 1.02.39 1.41 0l2.12-2.12 5.16 5.16-2.12 2.12a.9959.9959 0 000 1.41l.92.92c.39.39 1.02.39 1.41 0L21 11.4l-1.41-1.41-1.29 1.3-2.12-2.12 1.29-1.29c.39-.39.39-1.03.24-1.84z"/></svg>`,
+    typography:`<svg viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4H2.5zm19 5h-9v3h3v7h3v-7h3V9z"/></svg>`,
+    '3d':`<svg viewBox="0 0 24 24"><path d="M11.5 2.5L2 7.5l9.5 5 9.5-5-9.5-5zm-9.5 7l9.5 5 9.5-5v7l-9.5 5-9.5-5v-7z"/></svg>`,
+    group:`<svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`,
+    chevD:`<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>`,
+    chevR:`<svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10z"/></svg>`,
+    lock:`<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>`,
+    unlock:`<svg viewBox="0 0 24 24"><path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h1.9c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z"/></svg>`,
+    alpha:`<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>`,
+    fx:`<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg>`
+};
+
+/* ── Layer ── */
+let _id = 0;
+class Layer {
+    constructor(w,h,name='Layer',type='raster'){
+        this.id = ++_id + '';
+        this.name = name; this.type = type;
+        this.visible = true; this.opacity = 100; this.blendMode = 'source-over';
+        this.labels = []; this.colorTag = '';
+        this.locked = false;
+        this.parentId = null; this.expanded = true;
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = w; this.canvas.height = h;
+        this.ctx = this.canvas.getContext('2d');
+    }
+}
+
+/* ── App ── */
+class App {
+    constructor(){
+        this.W=600; this.H=400;
+        this.layers=[];
+        this.sel=new Set();
+        this.active=null;
+        this.lastClick=null;
+        this.shift=false; this.ctrl=false;
+        this.filters={type:null,color:null,label:null};
+        this.labels=['Sketch','Ink','Color','Shade','FX'];
+        this.colors=['#d32f2f','#c2185b','#7b1fa2','#1976d2','#388e3c','#fbc02d','#f57c00'];
+
+        // Drag state
+        this.dragId = null;
+        this.dropInfo = null;
+        this._hoveredGroupEl = null;
+        this._hoveredGroupBox = null;
+
+        this.mc  = document.getElementById('mc');
+        this.mctx= this.mc.getContext('2d');
+        this.ll  = document.getElementById('ll');
+        this.tst = document.getElementById('toast');
+
+        this._initEvents();
+        this._initDrag();
+        this._globalClick();
+        this.updateCP();
+        this._updateFiltDrops();
+
+        this.add('Background','raster');
+        this.add('Raster 1','raster');
+    }
+
+    /* ── Helpers ── */
+    get(id){ return this.layers.find(l=>l.id===id); }
+    getActive(){ return this.get(this.active); }
+    getSel(){ return this.layers.filter(l=>this.sel.has(l.id)); }
+    descendants(gid){
+        const r=[];
+        const w=(pid)=>this.layers.filter(l=>l.parentId===pid).forEach(l=>{r.push(l);if(l.type==='group')w(l.id);});
+        w(gid); return r;
+    }
+
+    /* ── Drag & Drop (Separator Line Style) ── */
+    _initDrag(){
+        // Create the indicator line element
+        this.dragLine = document.createElement('div');
+        this.dragLine.className = 'drag-line';
+        this.ll.appendChild(this.dragLine);
+
+        this.ll.addEventListener('dragover', e => {
+            if(!this.dragId) return;
+            e.preventDefault();
+            this._computeDrop(e);
+        });
+
+        this.ll.addEventListener('dragleave', e => {
+            // Only hide if actually leaving the ll container
+            if(!e.relatedTarget || !this.ll.contains(e.relatedTarget)){
+                this._clearLine();
+                this._clearGroupHover();
+            }
+        });
+
+        this.ll.addEventListener('drop', e => {
+            e.preventDefault();
+            this._clearLine();
+            this._clearGroupHover();
+            if(this.dropInfo && this.dragId){
+                this._applyDrop();
+            }
+            this.dragId = null;
+            this.dropInfo = null;
+        });
+
+        // Safety cleanup if drag ends outside
+        document.addEventListener('dragend', () => {
+            this._clearLine();
+            this._clearGroupHover();
+            this.dragId = null;
+            this.dropInfo = null;
+            // Remove dng class from any lingering elements
+            this.ll.querySelectorAll('.dng').forEach(el => el.classList.remove('dng'));
+        });
+    }
+
+    _computeDrop(e){
+        const llRect = this.ll.getBoundingClientRect();
+        const mouseY = e.clientY;
+        const scrollTop = this.ll.scrollTop;
+
+        // Collect all visible .li elements, excluding the dragged one
+        const items = [...this.ll.querySelectorAll('.li')]
+            .map(el => ({
+                el,
+                rect: el.getBoundingClientRect(),
+                id: el.dataset.id,
+                layer: this.get(el.dataset.id)
+            }))
+            .filter(x => x.layer && x.id !== this.dragId);
+
+        if(!items.length) return;
+
+        // ── 1. Check "into group" zone ──
+        // Middle 50% of any group element (expanded header or collapsed card) → drop into that group
+        for(const item of items){
+            if(item.layer.type !== 'group') continue;
+            // Works for both expanded group headers (.grp-hdr) and collapsed group cards
+
+            const { top, bottom, height } = item.rect;
+            const quarter = height * 0.25;
+            if(mouseY > top + quarter && mouseY < bottom - quarter){
+                // Prevent dropping a group into its own descendant
+                const draggedLayer = this.get(this.dragId);
+                if(draggedLayer && draggedLayer.type === 'group'){
+                    if(item.id === this.dragId) continue;
+                    if(this.descendants(this.dragId).some(d => d.id === item.id)) continue;
+                }
+                this.dropInfo = {
+                    type: 'intoGroup',
+                    parentId: item.id,
+                    insertBeforeId: this._firstChildId(item.id)
+                };
+                this._clearLine();
+                this._showGroupHover(item.el);
+                return;
+            }
+        }
+
+        // Not hovering a group middle zone
+        this._clearGroupHover();
+
+        // ── 2. Find separator position ──
+        // Special case: above first item's midpoint → insert before it
+        const first = items[0];
+        if(mouseY <= first.rect.top + first.rect.height * 0.5){
+            const y = first.rect.top - llRect.top + scrollTop - 1;
+            this.dropInfo = {
+                type: 'separator',
+                insertBeforeId: first.id,
+                parentId: first.layer.parentId,
+                y
+            };
+            this._showLine(y);
+            return;
+        }
+
+        // Walk through gaps between consecutive items
+        for(let i = 0; i < items.length; i++){
+            const curr = items[i];
+            const next = items[i + 1];
+
+            // Threshold = midpoint between bottom of curr and top of next (or far below last)
+            const threshold = next
+                ? (curr.rect.bottom + next.rect.top) / 2
+                : curr.rect.bottom + 9999;
+
+            if(mouseY <= threshold){
+                // Insert after curr
+                const y = curr.rect.bottom - llRect.top + scrollTop + 1;
+                // parentId: use the item we're inserting before (if it exists)
+                const insertBeforeId = next ? next.id : null;
+                const parentId = insertBeforeId
+                    ? (this.get(insertBeforeId)?.parentId ?? null)
+                    : (curr.layer.parentId ?? null);
+
+                this.dropInfo = { type: 'separator', insertBeforeId, parentId, y };
+                this._showLine(y);
+                return;
+            }
+        }
+    }
+
+    _firstChildId(groupId){
+        // Returns the top-most child (first in array) of a group
+        const child = this.layers.find(l => l.parentId === groupId);
+        return child ? child.id : null;
+    }
+
+    _showLine(y){
+        this.dragLine.style.display = 'block';
+        this.dragLine.style.top = y + 'px';
+    }
+
+    _clearLine(){
+        this.dragLine.style.display = 'none';
+    }
+
+    _showGroupHover(el){
+        this._clearGroupHover();
+        this._hoveredGroupEl = el;
+        el.classList.add('grp-drop-target');
+        // Also highlight the parent group box
+        const box = el.closest('.grp-box');
+        if(box){ box.classList.add('grp-box-drop'); this._hoveredGroupBox = box; }
+    }
+
+    _clearGroupHover(){
+        if(this._hoveredGroupEl){
+            this._hoveredGroupEl.classList.remove('grp-drop-target');
+            this._hoveredGroupEl = null;
+        }
+        if(this._hoveredGroupBox){
+            this._hoveredGroupBox.classList.remove('grp-box-drop');
+            this._hoveredGroupBox = null;
+        }
+    }
+
+    _applyDrop(){
+        if(!this.dropInfo || !this.dragId) return;
+        const { insertBeforeId, parentId } = this.dropInfo;
+        const draggedLayer = this.get(this.dragId);
+        if(!draggedLayer) return;
+
+        // Guard: no self-drop or circular group
+        if(draggedLayer.type === 'group'){
+            if(parentId === draggedLayer.id){
+                this.toast('Cannot drop a group into itself');
+                return;
+            }
+            if(this.descendants(draggedLayer.id).some(d => d.id === parentId)){
+                this.toast('Cannot drop into own descendants');
+                return;
+            }
+        }
+
+        // Collect dragged layer + all its descendants (preserving order)
+        const toMove = [draggedLayer];
+        if(draggedLayer.type === 'group'){
+            toMove.push(...this.descendants(draggedLayer.id));
+        }
+        const toMoveIds = new Set(toMove.map(l => l.id));
+
+        // Remove from array
+        this.layers = this.layers.filter(l => !toMoveIds.has(l.id));
+
+        // Update the dragged layer's parent
+        draggedLayer.parentId = parentId || null;
+
+        // Find insertion index in the (now shorter) array
+        let idx;
+        if(insertBeforeId){
+            idx = this.layers.findIndex(l => l.id === insertBeforeId);
+            if(idx < 0) idx = this.layers.length;
+        } else {
+            // Append at end of parent's children block
+            if(parentId){
+                let lastChildIdx = -1;
+                this.layers.forEach((l, i) => { if(l.parentId === parentId) lastChildIdx = i; });
+                idx = lastChildIdx >= 0 ? lastChildIdx + 1 : this.layers.length;
+            } else {
+                idx = this.layers.length;
+            }
+        }
+
+        this.layers.splice(idx, 0, ...toMove);
+        this._render();
+        this._comp();
+    }
+
+    /* ── Add Layer ── */
+    add(name=null,type='raster'){
+        const cnt=this.layers.filter(l=>l.type===type).length+1;
+        const nm=name||(type.charAt(0).toUpperCase()+type.slice(1)+' '+cnt);
+        const l=new Layer(this.W,this.H,nm,type);
+        
+        if(nm==='Background'){l.ctx.fillStyle='#fff';l.ctx.fillRect(0,0,this.W,this.H);l.locked=true;}
+        else if(type==='vector'){l.ctx.fillStyle='rgba(80,160,255,.2)';l.ctx.fillRect(0,0,this.W,this.H);l.ctx.fillStyle='#4da6ff';l.ctx.font='bold 22px sans-serif';l.ctx.fillText('V',8,28);}
+        else if(type==='typography'){l.ctx.fillStyle='#f0c040';l.ctx.font='bold 20px sans-serif';l.ctx.fillText('Tt',6,26);}
+        else if(type==='3d'){l.ctx.fillStyle='#80ff80';l.ctx.font='bold 18px sans-serif';l.ctx.fillText('3D',4,24);}
+        
+        if(nm === 'Background') this.layers.push(l);
+        else this.layers.unshift(l);
+
+        this._setActive(l.id,true);
+        this._render(); this._comp();
+        this.toggleDD(false);
+    }
+
+    _setActive(id,resetSel=false){
+        this.active=id;
+        if(resetSel){this.sel.clear();if(id)this.sel.add(id);}
+        this._updateProps();
+        this._render();
+    }
+
+    /* ── Grouping ── */
+    group(){
+        const selLayers=this.getSel();
+        if(selLayers.length<2)return this.toast('Select ≥2 layers to group');
+        const parents=[...new Set(selLayers.map(l=>l.parentId))];
+        if(parents.length>1)return this.toast('Layers must be at the same level');
+        const sharedParent=parents[0];
+
+        const indices = selLayers.map(l => this.layers.indexOf(l)).sort((a,b) => a-b);
+        const minIndex = indices[0];
+
+        const toMoveSet=new Set(selLayers.map(l=>l.id));
+        selLayers.forEach(l=>{ if(l.type==='group') this.descendants(l.id).forEach(d=>toMoveSet.add(d.id)); });
+        const toMove = this.layers.filter(l => toMoveSet.has(l.id));
+        
+        const g=new Layer(this.W,this.H,`Group ${this.layers.filter(l=>l.type==='group').length+1}`,'group');
+        g.parentId=sharedParent; g.expanded=true;
+        selLayers.forEach(l=>l.parentId=g.id);
+
+        this.layers = this.layers.filter(l => !toMoveSet.has(l.id));
+        this.layers.splice(minIndex, 0, g, ...toMove);
+
+        this.sel.clear(); this.sel.add(g.id); this.active=g.id;
+        this._updateProps(); this._render(); this._comp();
+        this.toast(`Grouped → "${g.name}"`);
+    }
+
+    ungroup(){
+        const groups=this.getSel().filter(l=>l.type==='group');
+        if(!groups.length)return this.toast('Select a group to ungroup');
+        groups.forEach(g=>{
+            this.layers.filter(l=>l.parentId===g.id).forEach(l=>l.parentId=g.parentId);
+            const i=this.layers.findIndex(l=>l.id===g.id);
+            if(i>=0)this.layers.splice(i,1);
+        });
+        this.sel.clear(); this.active=null;
+        this._updateProps(); this._render(); this._comp();
+        this.toast('Ungrouped');
+    }
+
+    toggleExpand(id,e){
+        e.stopPropagation();
+        const l=this.get(id);
+        if(l&&l.type==='group'){l.expanded=!l.expanded;this._render();}
+    }
+
+    toggleLock(id, e){
+        e.stopPropagation();
+        const l=this.get(id);
+        if(l){ l.locked = !l.locked; this._render(); }
+    }
+
+    /* ── Delete ── */
+    del(){
+        const sel=this.getSel();
+        if(!sel.length)return this.toast('Select layer(s) to delete');
+        const nonGrp=this.layers.filter(l=>l.type!=='group').length;
+        const delNonGrp=sel.filter(l=>l.type!=='group').length;
+        if(nonGrp<=delNonGrp)return this.toast('Cannot delete all layers');
+        
+        const topIdx=Math.min(...sel.map(l=>this.layers.indexOf(l)));
+        const toKill=new Set();
+        sel.forEach(l=>{toKill.add(l.id);if(l.type==='group')this.descendants(l.id).forEach(d=>toKill.add(d.id));});
+        this.layers=this.layers.filter(l=>!toKill.has(l.id));
+        this.sel.clear();
+        
+        const next=this.layers[Math.min(topIdx,this.layers.length-1)];
+        if(next){this.sel.add(next.id);this.active=next.id;}
+        else this.active=null;
+
+        this._updateProps(); this._render(); this._comp();
+    }
+
+    /* ── Selection ── */
+    _click(e,id){
+        const vis=this._visibleList();
+        const idx=vis.findIndex(l=>l.id===id);
+
+        if(this.ctrl){
+            if(this.sel.has(id)){this.sel.delete(id);if(id===this.active){const s=this.getSel();this.active=s.length?s[s.length-1].id:null;}}
+            else{this.sel.add(id);this.active=id;}
+            this.lastClick=id;
+        } else if(this.shift&&this.lastClick){
+            const li=vis.findIndex(l=>l.id===this.lastClick);
+            if(li>=0){
+                const s=Math.min(li,idx),ee=Math.max(li,idx);
+                this.sel.clear();
+                for(let i=s;i<=ee;i++)if(vis[i])this.sel.add(vis[i].id);
+                this.active=id;
+            }
+        } else {
+            this.sel.clear();this.sel.add(id);this.active=id;this.lastClick=id;
+        }
+        this._render();this._updateProps();
+    }
+    
+    _visibleList(){
+        const r=[];
+        const w=(pid)=>this.layers.filter(l=>l.parentId===pid).forEach(l=>{
+            if(this._pass(l)){r.push(l);if(l.type==='group'&&l.expanded)w(l.id);}
+        });
+        w(null); return r;
+    }
+
+    /* ── Properties ── */
+    setProp(prop,val){
+        const sel=this.getSel();
+        if(!sel.length)return;
+        sel.forEach(l=>{
+            if(prop==='name')l.name=val;
+            else if(prop==='opacity')l.opacity=parseInt(val);
+            else if(prop==='blendMode')l.blendMode=val;
+        });
+        this._render(); this._comp(); this._updateProps();
+    }
+
+    _updateProps(){
+        const sel=this.getSel();
+        const pn=document.getElementById('pName');
+        const po=document.getElementById('pOp');
+        const ov=document.getElementById('ov');
+        const pb=document.getElementById('pBlend');
+        const ld=document.getElementById('lblDisp');
+        const cd=document.getElementById('colDisp');
+
+        if(!sel.length){
+            pn.value='';pn.placeholder='–';po.value=100;ov.textContent='100%';pb.value='source-over';
+            ld.innerHTML='<span style="color:var(--muted);font-size:.6rem">None</span>';
+            cd.innerHTML='<span style="color:var(--muted);font-size:.6rem">None</span>';
+            return;
+        }
+        const uniq=a=>[...new Set(a)];
+        const ns=uniq(sel.map(l=>l.name));
+        pn.value=ns.length===1?ns[0]:'';pn.placeholder=ns.length>1?'(multiple)':'–';
+        const os=uniq(sel.map(l=>l.opacity));
+        po.value=os.length===1?os[0]:100;ov.textContent=(os.length===1?os[0]:'–')+'%';
+        const ms=uniq(sel.map(l=>l.blendMode));
+        pb.value=ms.length===1?ms[0]:'source-over';
+
+        const allLbls=new Set();sel.forEach(l=>l.labels.forEach(lb=>allLbls.add(lb)));
+        ld.innerHTML=allLbls.size?[...allLbls].map(lb=>`<div class="lchip" title="${lb}">${lb.length>6?lb.slice(0,5)+'…':lb}</div>`).join(''):'<span style="color:var(--muted);font-size:.6rem">None</span>';
+
+        const cs=uniq(sel.map(l=>l.colorTag).filter(Boolean));
+        cd.innerHTML=cs.length===1?`<span style="display:inline-block;width:10px;height:10px;background:${cs[0]};border-radius:2px;margin-right:4px;border:1px solid rgba(255,255,255,.2)"></span><span style="font-size:.6rem">${cs[0]}</span>`:'<span style="color:var(--muted);font-size:.6rem">None</span>';
+    }
+
+    /* ── Group Thumbnail ── */
+    _groupThumb(gid){
+        const t=document.createElement('canvas');
+        t.width=this.W;t.height=this.H;
+        const c=t.getContext('2d');
+        const draw=(pid)=>this.layers.filter(l=>l.parentId===pid).reverse().forEach(l=>{
+            if(!l.visible)return;
+            if(l.type==='group'){draw(l.id);return;}
+            c.globalAlpha=l.opacity/100;c.globalCompositeOperation=l.blendMode;
+            c.drawImage(l.canvas,0,0);
+        });
+        draw(gid);
+        c.globalAlpha=1;c.globalCompositeOperation='source-over';
+        return t.toDataURL();
+    }
+
+    /* ── Render List ── */
+    _render(){
+        // Re-append drag line after clearing innerHTML
+        this.ll.innerHTML='';
+        if(this.dragLine) this.ll.appendChild(this.dragLine);
+
+        const roots=this.layers.filter(l => !l.parentId);
+        const any = roots.some(l => this._pass(l));
+        if(!any){
+            const empty = document.createElement('div');
+            empty.className = 'empty';
+            empty.textContent = 'No layers match filter';
+            this.ll.appendChild(empty);
+            return;
+        }
+
+        roots.forEach(l => {
+            if(this._pass(l)) this._renderItem(l, this.ll);
+        });
+    }
+
+    _renderItem(layer, container){
+        const isGrp=layer.type==='group';
+        const isExpanded = isGrp && layer.expanded;
+
+        if(isExpanded){
+            const groupBox = document.createElement('div');
+            groupBox.className = 'grp-box';
+            groupBox.style.setProperty('--c-tag', layer.colorTag || '#333');
+
+            const el = this._createLayerElement(layer, true);
+            groupBox.appendChild(el);
+
+            this.layers.filter(l => l.parentId === layer.id).forEach(child => {
+                if(this._pass(child)) this._renderItem(child, groupBox);
+            });
+
+            container.appendChild(groupBox);
+        } else {
+            const el = this._createLayerElement(layer, false);
+            container.appendChild(el);
+        }
+    }
+
+    _createLayerElement(layer, isHeader){
+        const isAct=layer.id===this.active;
+        const isSel=this.sel.has(layer.id);
+        const isGrp=layer.type==='group';
+
+        const el=document.createElement('div');
+        el.className='li'+(isAct?' act':'')+(isSel?' sel':'')+(layer.colorTag?' ct':'')+(isHeader?' grp-hdr':'');
+        el.dataset.id=layer.id;
+        
+        if(layer.colorTag){
+            el.style.setProperty('--c-tag', layer.colorTag);
+            el.style.borderLeftColor = layer.colorTag;
+        } else {
+            el.style.setProperty('--c-tag', 'transparent');
+        }
+
+        /* ── Col 1: Actions ── */
+        const c1=document.createElement('div');c1.className='c1';
+
+        const vt=document.createElement('div');
+        vt.className='vt'+(layer.visible?'':' hid');
+        vt.innerHTML=layer.visible?IC.eye:IC.eyeoff;
+        vt.title=layer.visible?'Hide':'Show';
+        vt.addEventListener('click',e=>{e.stopPropagation();this.toggleVis(layer.id);});
+        c1.appendChild(vt);
+
+        const lk=document.createElement('div');
+        lk.className='lk'+(layer.locked?' on':'');
+        lk.innerHTML=layer.locked?IC.lock:IC.unlock;
+        lk.title=layer.locked?'Unlock':'Lock';
+        lk.addEventListener('click',e=>this.toggleLock(layer.id,e));
+        c1.appendChild(lk);
+
+        if(isGrp){
+            const eb=document.createElement('div');eb.className='eb';
+            eb.innerHTML=layer.expanded?IC.chevD:IC.chevR;
+            eb.title=layer.expanded?'Collapse':'Expand';
+            eb.addEventListener('click',e=>this.toggleExpand(layer.id,e));
+            c1.appendChild(eb);
+        }
+
+        /* ── Col 2: Thumb ── */
+        const c2=document.createElement('div');c2.className='c2';
+        const th=document.createElement('div');th.className='th'+(isGrp?' gt':'');
+        const img=document.createElement('img');
+        img.src=isGrp?this._groupThumb(layer.id):layer.canvas.toDataURL();
+        img.draggable=false;
+        th.appendChild(img);c2.appendChild(th);
+
+        /* ── Col 3: Info ── */
+        const c3=document.createElement('div');c3.className='c3';
+        const ln=document.createElement('div');ln.className='ln';ln.textContent=layer.name;ln.title=layer.name;c3.appendChild(ln);
+        const bm={'source-over':'Normal','multiply':'Multiply','screen':'Screen','overlay':'Overlay','darken':'Darken','lighten':'Lighten'};
+        const lm=document.createElement('div');lm.className='lm';lm.textContent=`${layer.opacity}%  ${bm[layer.blendMode]||layer.blendMode}`;c3.appendChild(lm);
+        if(layer.labels.length){
+            const tg=document.createElement('div');tg.className='ltags';
+            layer.labels.forEach(lb=>{const s=document.createElement('span');s.className='tb';s.textContent=lb;tg.appendChild(s);});
+            c3.appendChild(tg);
+        }
+
+        /* ── Col 4: Detail Grid ── */
+        const c4 = document.createElement('div'); c4.className = 'c4';
+        
+        const c4_type = document.createElement('div'); c4_type.className = 'c4-cell';
+        c4_type.innerHTML = IC[layer.type] || IC.raster;
+        c4_type.title = layer.type;
+
+        const c4_alpha = document.createElement('div'); c4_alpha.className = 'c4-cell';
+        if(layer.opacity < 100) c4_alpha.classList.add('active');
+        c4_alpha.innerHTML = IC.alpha;
+        c4_alpha.title = `Opacity: ${layer.opacity}%`;
+
+        const c4_fx = document.createElement('div'); c4_fx.className = 'c4-cell';
+        c4_fx.innerHTML = IC.fx;
+        c4_fx.style.opacity = '0.2';
+        c4_fx.title = 'Effects';
+
+        const c4_mask = document.createElement('div'); c4_mask.className = 'c4-cell';
+        c4_mask.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>`;
+        c4_mask.style.opacity = '0.2';
+        c4_mask.title = 'Mask';
+
+        c4.appendChild(c4_type);
+        c4.appendChild(c4_alpha);
+        c4.appendChild(c4_fx);
+        c4.appendChild(c4_mask);
+
+        el.appendChild(c1);
+        el.appendChild(c2);
+        el.appendChild(c3);
+        el.appendChild(c4);
+        
+        el.addEventListener('click',e=>{
+            if(e.target.closest('.vt')||e.target.closest('.eb')||e.target.closest('.lk'))return;
+            this._click(e,layer.id);
+        });
+
+        // ── Drag: only enable when no active filter ──
+        const noF=!this.filters.type&&!this.filters.color&&!this.filters.label;
+        if(noF){
+            el.draggable = true;
+
+            el.addEventListener('dragstart', e => {
+                // Small delay so the ghost renders before we modify the element
+                requestAnimationFrame(() => el.classList.add('dng'));
+                e.dataTransfer.setData('text/plain', layer.id);
+                e.dataTransfer.effectAllowed = 'move';
+                this.dragId = layer.id;
+            });
+
+            el.addEventListener('dragend', () => {
+                el.classList.remove('dng');
+                // Global dragend handler covers cleanup
+            });
+        }
+
+        return el;
+    }
+
+    /* ── Composite ── */
+    _comp(){
+        this.mctx.clearRect(0,0,this.W,this.H);
+        const draw=(pid)=>{
+            this.layers.filter(l=>l.parentId===pid).reverse().forEach(l=>{
+                if(!l.visible)return;
+                if(l.type==='group'){draw(l.id);return;}
+                this.mctx.globalAlpha=l.opacity/100;
+                this.mctx.globalCompositeOperation=l.blendMode;
+                this.mctx.drawImage(l.canvas,0,0);
+            });
+        };
+        draw(null);
+        this.mctx.globalAlpha=1;this.mctx.globalCompositeOperation='source-over';
+    }
+
+    toggleVis(id){
+        const l=this.get(id);if(!l)return;
+        l.visible=!l.visible;
+        if(l.type==='group')this.descendants(id).forEach(d=>d.visible=l.visible);
+        this._render(); this._comp();
+    }
+
+    /* ── Filter ── */
+    _pass(l){
+        const f=this.filters;
+        if(f.type&&l.type!==f.type)return false;
+        if(f.color&&l.colorTag!==f.color)return false;
+        if(f.label&&!l.labels.includes(f.label))return false;
+        return true;
+    }
+    filt(type,val){
+        this.filters[type]=val||null;
+        this._render();
+        if(type==='color') this._updateColorDropUI();
+    }
+    clearFilt(){
+        this.filters={type:null,color:null,label:null};
+        ['ftType','ftLbl'].forEach(id=>document.getElementById(id).value='');
+        this._updateColorDropUI();
+        this._render();
+    }
+
+    toggleCSD(el){ el.classList.toggle('open'); }
+
+    _updateFiltDrops(){
+        document.getElementById('ftLbl').innerHTML='<option value="">All Labels</option>'+
+            this.labels.map(l=>`<option value="${l}">${l}</option>`).join('');
+        this._updateColorDropUI();
+    }
+
+    _updateColorDropUI(){
+        const el = document.getElementById('ftCol');
+        const list = el.querySelector('.csd-list');
+        const txt = el.querySelector('.csd-txt');
+        const swatch = el.querySelector('.csd-swatch');
+        const current = this.filters.color;
+
+        let html = `<div class="csd-item ${!current?'on':''}" onclick="app.selectColorFilter('')">All Colors</div>`;
+        this.colors.forEach(c => {
+            html += `<div class="csd-item ${current===c?'on':''}" onclick="app.selectColorFilter('${c}')">
+                <div class="csd-item-swatch" style="background:${c}"></div>
+                <span>${c}</span>
+            </div>`;
+        });
+        list.innerHTML = html;
+
+        if(current){
+            txt.textContent = current;
+            swatch.style.background = current;
+            swatch.style.display = 'block';
+        } else {
+            txt.textContent = 'All Colors';
+            swatch.style.display = 'none';
+        }
+    }
+
+    selectColorFilter(val){
+        this.filt('color', val);
+        document.getElementById('ftCol').classList.remove('open');
+    }
+
+    /* ── Manage Boxes ── */
+    toggleBox(type){
+        const id=type==='label'?'lbBox':'colBox';
+        const el=document.getElementById(id);
+        if(el.style.display==='block'){el.style.display='none';this._toggleNew(type,false);}
+        else{this._closeBoxes();this._renderBox(type);el.style.display='block';}
+    }
+    _renderBox(type){
+        const lid=type==='label'?'lbList':'colList';
+        const list=document.getElementById(lid);
+        const src=type==='label'?this.labels:this.colors;
+        const sel=this.getSel();
+        let h=`<div class="ag" onclick="app._toggleNew('${type}',true)">+</div>`;
+        const noneAct=!sel.length||(type==='color'&&!sel[0]?.colorTag);
+        h+=`<div class="mi ${noneAct?'on':''}" onclick="app._selItem('${type}',null)"><span>None</span></div>`;
+        src.forEach(item=>{
+            const act=sel.length&&(type==='label'?sel[0].labels.includes(item):sel.every(l=>l.colorTag===item));
+            const cnt=type==='label'?item:`<span style="display:inline-block;width:7px;height:7px;background:${item};border-radius:2px;margin-right:3px;border:1px solid rgba(255,255,255,.2)"></span>${item}`;
+            h+=`<div class="mi ${act?'on':''}" onclick="app._selItem('${type}','${item}')"><span>${cnt}</span><span class="mx" onclick="event.stopPropagation();app._delItem('${type}','${item}')">×</span></div>`;
+        });
+        list.innerHTML=h;
+    }
+    _selItem(type,val){
+        const sel=this.getSel();if(!sel.length)return;
+        if(type==='label'){
+            if(!val)sel.forEach(l=>l.labels=[]);
+            else sel.forEach(l=>{if(l.labels.includes(val))l.labels=l.labels.filter(x=>x!==val);else if(l.labels.length<5)l.labels.push(val);});
+        } else sel.forEach(l=>l.colorTag=val||'');
+        this._updateProps();this._render();this._comp();this._renderBox(type);
+    }
+    _delItem(type,val){
+        const arr=type==='label'?this.labels:this.colors;
+        const i=arr.indexOf(val);if(i>-1)arr.splice(i,1);
+        this.getSel().forEach(l=>{
+            if(type==='label')l.labels=l.labels.filter(x=>x!==val);
+            else if(l.colorTag===val)l.colorTag='';
+        });
+        this._updateProps();this._render();this._comp();this._renderBox(type);this._updateFiltDrops();
+    }
+    _closeBoxes(){['lbBox','colBox'].forEach(id=>document.getElementById(id).style.display='none');this._toggleNew('label',false);this._toggleNew('color',false);}
+    _toggleNew(type,show){const id=type==='label'?'lbNew':'colNew';document.getElementById(id).style.display=show?'block':'none';if(show&&type==='label')document.getElementById('lbInput').focus();}
+    addLabel(){
+        const v=document.getElementById('lbInput').value.trim();if(!v)return;
+        if(!this.labels.includes(v))this.labels.push(v);
+        document.getElementById('lbInput').value='';this._toggleNew('label',false);
+        const s=this.getSel();if(s.length===1&&!s[0].labels.length)s[0].labels.push(v);
+        this._updateProps();this._updateFiltDrops();this._render();this._renderBox('label');
+    }
+
+    /* ── Color Picker ── */
+    updateCP(){
+        const h=document.getElementById('hueR').value,l=document.getElementById('litR').value;
+        document.getElementById('litR').style.background=`linear-gradient(to right,hsl(${h},100%,0%),hsl(${h},100%,50%),hsl(${h},100%,100%))`;
+        document.getElementById('cpv').style.backgroundColor=`hsl(${h},100%,${l}%)`;
+    }
+    addColor(){
+        const hex=this._hsl2hex(document.getElementById('hueR').value,100,document.getElementById('litR').value);
+        if(!this.colors.includes(hex))this.colors.push(hex);
+        this._toggleNew('color',false);
+        const s=this.getSel();if(s.length===1&&!s[0].colorTag)s[0].colorTag=hex;
+        this._updateProps();this._updateFiltDrops();this._render();this._renderBox('color');
+    }
+    _hsl2hex(h,s,l){
+        l/=100;const a=s*Math.min(l,1-l)/100;
+        const f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0');};
+        return `#${f(0)}${f(8)}${f(4)}`;
+    }
+
+    /* ── Type Dropdown ── */
+    toggleDD(force){
+        const m=document.getElementById('typeDD');
+        if(typeof force==='boolean')m.classList.toggle('open',force);
+        else m.classList.toggle('open');
+    }
+
+    /* ── Drawing ── */
+    _initEvents(){
+        this.mc.addEventListener('mousedown',e=>this._startDraw(e));
+        this.mc.addEventListener('mousemove',e=>this._draw(e));
+        this.mc.addEventListener('mouseup',()=>this._stopDraw());
+        this.mc.addEventListener('mouseleave',()=>this._stopDraw());
+        document.addEventListener('keydown',e=>{
+            if(e.key==='Shift')this.shift=true;
+            if(e.key==='Control'||e.key==='Meta')this.ctrl=true;
+            if((e.key==='g'||e.key==='G')&&(e.ctrlKey||e.metaKey)){e.preventDefault();this.group();}
+        });
+        document.addEventListener('keyup',e=>{
+            if(e.key==='Shift')this.shift=false;
+            if(e.key==='Control'||e.key==='Meta')this.ctrl=false;
+        });
+    }
+    _startDraw(e){
+        const s=this.getSel();
+        if(s.length!==1||s[0].type!=='raster'||!s[0].visible||s[0].locked) return this.toast('Select a single visible, unlocked raster layer to draw');
+        this.drawing=true;
+        const r=this.mc.getBoundingClientRect();
+        this.lx=e.clientX-r.left;this.ly=e.clientY-r.top;
+    }
+    _draw(e){
+        if(!this.drawing)return;
+        const s=this.getSel();if(s.length!==1)return;
+        const l=s[0],r=this.mc.getBoundingClientRect();
+        const x=e.clientX-r.left,y=e.clientY-r.top;
+        l.ctx.strokeStyle=document.getElementById('bCol').value;
+        l.ctx.lineWidth=document.getElementById('bSz').value;
+        l.ctx.lineCap='round';l.ctx.lineJoin='round';
+        l.ctx.beginPath();l.ctx.moveTo(this.lx,this.ly);l.ctx.lineTo(x,y);l.ctx.stroke();
+        this.lx=x;this.ly=y;this._comp();
+    }
+    _stopDraw(){if(this.drawing){this.drawing=false;this._render();}}
+
+    /* ── Merge Down ── */
+    mergeDown(){
+        const a=this.getActive();if(!a)return this.toast('Select a layer');
+        if(a.locked) return this.toast('Layer is locked');
+        const i=this.layers.indexOf(a);
+        if(i>=this.layers.length-1)return this.toast('No layer below');
+        const top=this.layers[i],bot=this.layers[i+1];
+        if(bot.type==='group')return this.toast('Cannot merge into a group');
+        if(bot.locked) return this.toast('Layer below is locked');
+        bot.ctx.globalAlpha=top.opacity/100;bot.ctx.globalCompositeOperation=top.blendMode;
+        bot.ctx.drawImage(top.canvas,0,0);
+        bot.ctx.globalAlpha=1;bot.ctx.globalCompositeOperation='source-over';
+        this.layers.splice(i,1);
+        this.sel.clear();this.sel.add(bot.id);this.active=bot.id;
+        this._render();this._comp();this._updateProps();this.toast('Merged down');
+    }
+
+    exportPng(){const a=document.createElement('a');a.download='artwork.png';a.href=this.mc.toDataURL();a.click();}
+
+    toast(msg){
+        this.tst.textContent=msg;this.tst.classList.add('on');
+        clearTimeout(this._tt);this._tt=setTimeout(()=>this.tst.classList.remove('on'),2200);
+    }
+
+    _globalClick(){
+        document.addEventListener('click',e=>{
+            if(!e.target.closest('.add-grp'))this.toggleDD(false);
+            if(!e.target.closest('.csd')){
+                document.querySelectorAll('.csd.open').forEach(d => d.classList.remove('open'));
+            }
+            if(!e.target.closest('.mb')&&!e.target.closest('.cb'))this._closeBoxes();
+        });
+    }
+}
+
+const app=new App();
+</script>
+</body>
+</html>

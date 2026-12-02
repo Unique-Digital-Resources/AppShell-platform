@@ -1,0 +1,312 @@
+/*
+ * Colors View — structural styles (reusable components)
+ * ========================================================
+ * The color editors (wheel / circle / ramp / ranges) + the swatch grid.
+ * Every color flows through --dock-* / --board-* theme variables — no
+ * hardcoded colors. Class names are a contract with the components.
+ *
+ * Architecture position: shared/reusable-ui/vanilla/styles (reusable
+ * presentation). Spec: docs/02-formal-architecture-specification.md §14.3.
+ */
+
+/* ---- wheel (multi-shape picker: triangle / square / disk / none) ---- */
+
+/* the wrapper fills its host and centers the wheel; the canvas displays
+   at min(natural size, host box) — set per render by the component */
+.col-wheel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  min-height: 0;
+}
+
+/* no border-radius — the wheel/disk are drawn as circles via ctx.arc and
+   a rounded canvas would clip the markers that sit on the ring edge */
+.col-wheel-canvas {
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  background: transparent;
+}
+
+.col-wheel-canvas:focus-visible {
+  box-shadow: 0 0 0 3px rgba(217, 255, 102, 0.55);
+}
+
+/* ---- circle (Adobe-Color-style harmony wheel) ---- */
+
+/* the wrapper fills its host and centers the wheel; the canvas displays
+   at min(configured size + marker padding, host box) — set per render by
+   the component */
+.col-circle {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+/* no border-radius — the hue disk is drawn via ctx.arc and a rounded
+   canvas would clip the markers that sit on the rim */
+.col-circle-canvas {
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  background: transparent;
+}
+
+.col-circle-canvas:focus-visible {
+  box-shadow: 0 0 0 3px rgba(217, 255, 102, 0.55);
+}
+
+/* ---- ramp (multi-stop gradient editor) ---- */
+
+.col-ramp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.col-ramp-canvas {
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 8px;
+  outline: none;
+}
+
+.col-ramp-canvas:focus-visible {
+  box-shadow: 0 0 0 3px var(--board-accent, var(--dock-ci, #d9ff66));
+}
+
+/* ---- ranges ---- */
+
+.col-ranges {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.col-range-row {
+  display: grid;
+  grid-template-columns: 12px 1fr 54px;
+  align-items: center;
+  gap: 6px;
+}
+
+.col-range-label {
+  font: 9px/1 var(--dock-font, system-ui);
+  font-weight: 700;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  cursor: default;
+}
+
+/* The neutral value slider's host (the custom atom — themed, no native
+ * range input chrome). */
+.col-range-slider-host {
+  min-width: 0;
+}
+
+/* The spinner input box host (the native number input's replacement). */
+.col-range-spinner-host {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.col-range-spinner-host .ctl-spinner {
+  width: 52px;
+}
+
+/* ---- swatch grid ---- */
+
+.col-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+  gap: 5px;
+  padding: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.col-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  border: 1px solid rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 100ms var(--dock-anim, ease);
+}
+
+/* gradient swatches — a corner notch marks "this cell paints a gradient"
+ * (the body itself is the stops' CSS linear-gradient) */
+.col-cell-grad::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 9px 9px;
+  border-color: transparent transparent rgb(0 0 0 / 0.45) transparent;
+  border-bottom-right-radius: 4px;
+  pointer-events: none;
+}
+
+.col-cell:hover {
+  transform: scale(1.06);
+}
+
+.col-cell-current {
+  box-shadow:
+    0 0 0 2px var(--dock-bg),
+    0 0 0 4px var(--board-accent, var(--dock-ci, #d9ff66));
+}
+
+.col-cell-drop {
+  outline: 2px dashed var(--board-accent, var(--dock-ci, #d9ff66));
+  outline-offset: 2px;
+}
+
+.col-cell-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.col-cell-icon svg {
+  width: 62%;
+  height: 62%;
+}
+
+.col-cell-x,
+.col-cell-mark {
+  position: absolute;
+  top: -5px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--dock-border);
+  border-radius: 50%;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font: 9px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.col-cell-x {
+  right: -5px;
+}
+
+.col-cell-mark {
+  left: -5px;
+}
+
+.col-cell:hover .col-cell-x,
+.col-cell:hover .col-cell-mark {
+  display: flex;
+}
+
+.col-cell-x:hover,
+.col-cell-mark:hover {
+  border-color: var(--board-accent, var(--dock-ci, #d9ff66));
+  color: var(--board-accent, var(--dock-ci, #d9ff66));
+}
+
+.col-grid-empty {
+  grid-column: 1 / -1;
+  padding: 14px 6px;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  font: 10px/1.5 var(--dock-font, system-ui);
+  text-align: center;
+}
+
+/* ---- icon chooser popover ---- */
+
+.col-icon-pop {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--dock-border);
+  border-radius: 7px;
+  background: var(--dock-card, var(--dock-bg-alt));
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.4);
+}
+
+.col-icon-row {
+  display: flex;
+  gap: 3px;
+}
+
+.col-icon-opt {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg);
+  font: 11px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+}
+
+.col-icon-opt svg {
+  width: 13px;
+  height: 13px;
+}
+
+.col-icon-opt:hover {
+  border-color: var(--dock-border);
+  background: var(--dock-bg-muted);
+}
+
+.col-icon-active {
+  border-color: var(--board-accent, var(--dock-ci, #d9ff66));
+  color: var(--board-accent, var(--dock-ci, #d9ff66));
+}
+
+/* ---- range (the 1D color slider — ported from the vanilla ColorRange) ---- */
+
+.col-range {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.col-range-canvas {
+  display: block;
+  flex: none; /* never shrink — the capsule thumb geometry is fixed */
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  border-radius: 8px;
+}
+
+.col-range-canvas:focus-visible {
+  box-shadow: 0 0 0 3px var(--board-accent, var(--dock-ci, #d9ff66));
+}

@@ -1,0 +1,255 @@
+/*
+ * AppShell — website Roadmap page styles.
+ *
+ * Page-specific styles for the /roadmap page: the part-tag legend, the
+ * three-phase timeline (phase side rail with label + status chip, item
+ * cards with part badges) — all themed through the shared `--dock-*`
+ * variables on top of the shared site chrome.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Part-tag badges                                                     */
+/* ------------------------------------------------------------------ */
+
+.ash-rm-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: var(--dock-card);
+  color: var(--dock-fg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ash-rm-tag--engine {
+  color: var(--dock-ci);
+  border-color: color-mix(in srgb, var(--dock-ci) 38%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 8%, transparent);
+}
+
+.ash-rm-tag--foundation {
+  color: var(--dock-ct);
+  border-color: color-mix(in srgb, var(--dock-ct) 38%, transparent);
+  background: color-mix(in srgb, var(--dock-ct) 8%, transparent);
+}
+
+.ash-rm-tag--engines {
+  color: var(--dock-ce);
+  border-color: color-mix(in srgb, var(--dock-ce) 38%, transparent);
+  background: color-mix(in srgb, var(--dock-ce) 8%, transparent);
+}
+
+.ash-rm-tag--ui {
+  color: var(--dock-ci);
+  border-color: color-mix(in srgb, var(--dock-ci) 30%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 5%, transparent);
+}
+
+.ash-rm-tag--api {
+  color: var(--dock-ct);
+  border-color: color-mix(in srgb, var(--dock-ct) 30%, transparent);
+  background: color-mix(in srgb, var(--dock-ct) 5%, transparent);
+}
+
+.ash-rm-tag--agents {
+  color: var(--dock-ce);
+  border-color: color-mix(in srgb, var(--dock-ce) 30%, transparent);
+  background: color-mix(in srgb, var(--dock-ce) 5%, transparent);
+}
+
+.ash-rm-tag--platform {
+  color: var(--dock-fg);
+  border-color: color-mix(in srgb, var(--dock-fg) 30%, transparent);
+  background: color-mix(in srgb, var(--dock-fg) 6%, transparent);
+}
+
+.ash-rm-tag--website {
+  color: var(--dock-fg-muted);
+  border-color: var(--dock-border);
+  background: var(--dock-bg-muted);
+}
+
+/* the legend row under the status lead */
+.ash-rm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------------ */
+/* The phase timeline                                                  */
+/* ------------------------------------------------------------------ */
+
+.ash-rm-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.ash-rm-phase {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 26px;
+  position: relative;
+  padding: 22px 24px;
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 6px);
+  background: var(--dock-card);
+}
+
+/* the vertical rail dot connecting the phases */
+.ash-rm-phase::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 34px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dock-border);
+}
+
+.ash-rm-phase--now::before {
+  background: var(--dock-ci);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--dock-ci) 65%, transparent);
+}
+
+.ash-rm-phase--next::before {
+  background: var(--dock-ct);
+}
+
+.ash-rm-phase--prebeta::before {
+  background: color-mix(in srgb, var(--dock-ct) 55%, var(--dock-ce));
+}
+
+.ash-rm-phase--future::before {
+  background: var(--dock-ce);
+}
+
+.ash-rm-phase-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.ash-rm-phase-label {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.ash-rm-phase-status {
+  display: inline-flex;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--dock-border);
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ash-rm-phase-status--now {
+  color: var(--dock-ci);
+  border-color: color-mix(in srgb, var(--dock-ci) 42%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 9%, transparent);
+}
+
+.ash-rm-phase-status--next {
+  color: var(--dock-ct);
+  border-color: color-mix(in srgb, var(--dock-ct) 42%, transparent);
+  background: color-mix(in srgb, var(--dock-ct) 9%, transparent);
+}
+
+.ash-rm-phase-status--prebeta {
+  color: var(--dock-ct);
+  border-color: color-mix(in srgb, var(--dock-ct) 42%, transparent);
+  background: color-mix(in srgb, var(--dock-ct) 9%, transparent);
+}
+
+.ash-rm-phase-status--future {
+  color: var(--dock-ce);
+  border-color: color-mix(in srgb, var(--dock-ce) 42%, transparent);
+  background: color-mix(in srgb, var(--dock-ce) 9%, transparent);
+}
+
+.ash-rm-blurb {
+  margin: 4px 0 18px;
+  max-width: 640px;
+  color: var(--dock-fg-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase item cards                                                    */
+/* ------------------------------------------------------------------ */
+
+.ash-rm-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ash-rm-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px 16px;
+  border: 1px solid color-mix(in srgb, var(--dock-border) 80%, transparent);
+  border-radius: calc(var(--dock-radius) + 2px);
+  background: color-mix(in srgb, var(--dock-bg) 45%, var(--dock-card));
+}
+
+.ash-rm-item h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.ash-rm-item p {
+  margin: 0;
+  flex: 1;
+  color: var(--dock-fg-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.ash-rm-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 860px) {
+  .ash-rm-phase {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .ash-rm-phase-side {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  .ash-rm-items {
+    grid-template-columns: 1fr;
+  }
+}

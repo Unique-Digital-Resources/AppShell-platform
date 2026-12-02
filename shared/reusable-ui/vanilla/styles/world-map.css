@@ -1,0 +1,657 @@
+/*
+ * World Map Instrument + Geo Lists — structural styles (reusable components)
+ * ===========================================================================
+ * The circular 2D world-map instrument (`.wmo-*` — a faithful port of the
+ * reference "2dMapOrb": globe disc + day/night ring with the rotating sun +
+ * circular longitude ruler + horizontal latitude ruler + longitude thumb)
+ * and the cascading geo lists (`.gl-*`). Class names are a contract with
+ * shared/reusable-ui/vanilla/world-map/{world-map-orb,geo-lists}.ts — never
+ * rename one side without the other.
+ *
+ * The instrument's dynamic variables (--wmo-sun-color, --wmo-sun-glow,
+ * --wmo-map-filter, --wmo-atmosphere) are set FROM TS per time of day (the
+ * reference's "time based colors" mode; its theme toggle buttons are
+ * deliberately dropped). Everything else flows through --dock-* / --board-*
+ * theme variables; the accent follows --board-accent → --dock-ci. Path
+ * fills are set HERE (never inline on the SVG), so themes restyle the map.
+ *
+ * Architecture position: shared/reusable-ui/vanilla/styles (reusable
+ * presentation). Spec: docs/02-formal-architecture-specification.md §8.2,
+ * §14.3; docs/04 §12.
+ */
+
+/* ==========================================================================
+ * Part 1 — the circular world map instrument (.wmo-*)
+ * ========================================================================== */
+
+.wmo-root {
+  /* --wmo-accent / --wmo-ocean / --wmo-land / --wmo-space now arrive from
+   * the THEME TOKENS (applyThemeToDocument sets them on :root — the "World
+   * orb" token group) — they are no longer derived here so theme edits hit
+   * them directly. The derivatives below mix those tokens. */
+  /* ruler ink (the reference's rgba(255,255,255,.4)) themed through fg */
+  --wmo-ruler-color: color-mix(in srgb, var(--dock-fg, #ffffff) 40%, transparent);
+  --wmo-land-dim: color-mix(in srgb, var(--wmo-ocean, #10131c) 89%, var(--dock-fg, #ffffff) 11%);
+  --wmo-land-cont: color-mix(in srgb, var(--wmo-accent, #00f2ff) 42%, var(--wmo-land, #263043));
+  --wmo-land-hover: color-mix(in srgb, var(--wmo-accent, #00f2ff) 52%, var(--wmo-land, #263043));
+  /* dynamic time-of-day variables — maintained from world-map-orb.ts */
+  --wmo-sun-color: #ffffff;
+  --wmo-sun-glow: rgba(255, 255, 255, 0.8);
+  --wmo-map-filter: none;
+  --wmo-atmosphere: transparent;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 6px;
+  font-family: var(--dock-font, system-ui);
+  color: var(--dock-fg);
+}
+
+/* ---- the stage: the space backdrop the instrument floats on ---- */
+
+.wmo-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--dock-radius, 8px);
+  overflow: hidden;
+  /* the space backdrop — the theme's worldOrbSpace token (with a soft
+   * fg-tinted radial so the globe reads as floating in space) */
+  background-color: var(--wmo-space, #0b0d13);
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--wmo-space, #0b0d13) 82%, var(--dock-fg, #ffffff) 18%) 0%,
+    var(--wmo-space, #0b0d13) 100%
+  );
+}
+
+/* the centered square instrument area (sized from TS) */
+.wmo-instrument {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  cursor: grab;
+  touch-action: none; /* the pan gesture owns the pointer */
+}
+
+.wmo-instrument:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--dock-bg), 0 0 0 4px var(--wmo-accent);
+}
+
+.wmo-instrument.wmo-dragging {
+  cursor: grabbing;
+}
+
+/* Continuous gestures disable the chrome transitions (the sun/map/atmosphere
+   would rubber-band behind every pointermove otherwise). */
+.wmo-instrument.wmo-instant .wmo-map,
+.wmo-instrument.wmo-instant .wmo-atmosphere,
+.wmo-instrument.wmo-instant .wmo-sun-rotor,
+.wmo-instrument.wmo-instant .wmo-sun,
+.wmo-instrument.wmo-instant .wmo-thumb-rotor {
+  transition: none !important;
+}
+
+/* ---- LAYER 1 — the globe disc (map track + atmosphere + light) ---- */
+
+.wmo-globe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto; /* perfect centering within the instrument */
+  box-sizing: border-box;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+  background: var(--wmo-ocean);
+  box-shadow:
+    inset -30px -30px 80px rgb(0 0 0 / 0.95),
+    0 0 30px rgb(0 0 0 / 0.5);
+}
+
+/* the translating strip: two map copies side by side (wrapped panning) */
+.wmo-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.wmo-map {
+  position: absolute;
+  top: 0;
+  display: block;
+  filter: var(--wmo-map-filter);
+  transition: filter 1.5s ease;
+}
+
+.wmo-markers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.wmo-marker {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--wmo-accent);
+  border: 1.5px solid var(--dock-bg, #101014);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--wmo-accent) 80%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+/* the selected region's marker (the reference's selectCountry circleMarker) */
+.wmo-marker.wmo-marker-active {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 10px var(--wmo-accent),
+    0 0 0 0 color-mix(in srgb, var(--wmo-accent) 60%, transparent);
+  animation: wmo-marker-pulse 1.8s ease-out infinite;
+}
+
+@keyframes wmo-marker-pulse {
+  0% {
+    box-shadow:
+      0 0 10px var(--wmo-accent),
+      0 0 0 0 color-mix(in srgb, var(--wmo-accent) 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 0 10px var(--wmo-accent),
+      0 0 0 12px transparent;
+  }
+}
+
+/* the atmosphere tint (time of day) + the specular light sheen */
+.wmo-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  background-color: var(--wmo-atmosphere);
+  mix-blend-mode: multiply;
+  transition: background-color 1.5s ease;
+}
+
+.wmo-light {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, rgb(255 255 255 / 0.2) 0%, transparent 80%);
+  mix-blend-mode: overlay;
+}
+
+/* ---- LAYER 2 — the day/night ring + the rotating sun ---- */
+
+.wmo-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border: 1px dashed rgb(255 255 255 / 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.wmo-sun-rotor {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.wmo-sun {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  margin-left: -10px;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--wmo-sun-color);
+  box-shadow: 0 0 25px var(--wmo-sun-glow);
+  transition:
+    background 1.5s ease,
+    box-shadow 1.5s ease;
+}
+
+.wmo-sun-label {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgb(255 255 255 / 0.6);
+  font: 700 11px/1 var(--dock-font, system-ui);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-shadow: 0 0 4px rgb(0 0 0 / 0.8);
+}
+
+/* ---- LAYER 3 — the circular longitude ruler ---- */
+
+.wmo-ruler-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto; /* perfect centering within the instrument */
+  box-sizing: border-box;
+  border: 1px solid var(--wmo-ruler-color);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.wmo-tick {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  background: var(--wmo-ruler-color);
+}
+
+.wmo-tick.major {
+  height: 12px;
+  width: 2px;
+  margin-left: -1px;
+  opacity: 0.8;
+}
+
+.wmo-tick.minor {
+  height: 6px;
+  width: 1px;
+  margin-left: -0.5px;
+  opacity: 0.4;
+}
+
+.wmo-tick-label {
+  position: absolute;
+  width: 25px;
+  height: 10px;
+  box-sizing: border-box;
+  color: var(--wmo-accent);
+  font: 700 10px/10px var(--dock-font, "Courier New", monospace);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+/* ---- LAYER 4 — the horizontal latitude ruler ---- */
+
+.wmo-lat-ruler {
+  position: absolute;
+  width: 90%;
+  height: 40px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.wmo-lat-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--wmo-ruler-color);
+  z-index: 2;
+}
+
+.wmo-lat-strip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  will-change: transform;
+  transform: translateX(-50%);
+}
+
+.wmo-lat-item {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wmo-lat-tick {
+  width: 1px;
+  background: var(--wmo-accent);
+}
+
+.wmo-lat-tick.major {
+  height: 20px;
+  background: var(--dock-fg, #fff);
+}
+
+.wmo-lat-tick.medium {
+  height: 12px;
+  opacity: 0.7;
+}
+
+.wmo-lat-tick.minor {
+  height: 6px;
+  opacity: 0.4;
+}
+
+.wmo-lat-label {
+  margin-top: 5px;
+  color: var(--dock-fg, #fff);
+  font: 10px/1 var(--dock-font, "Courier New", monospace);
+  width: 30px;
+  text-align: center;
+}
+
+.wmo-lat-label.zero {
+  color: var(--wmo-accent);
+  font-weight: 700;
+  font-size: 12px;
+  text-shadow: 0 0 5px color-mix(in srgb, var(--wmo-accent) 50%, transparent);
+}
+
+/* ---- LAYER 5 — the longitude thumb ---- */
+
+.wmo-thumb-rotor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto; /* perfect centering within the instrument */
+  pointer-events: none;
+  z-index: 7;
+  transition: transform 0.1s linear;
+}
+
+.wmo-thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  top: -7px;
+  left: 50%;
+  margin-left: -7px;
+  background: var(--wmo-accent);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--wmo-accent);
+}
+
+.wmo-thumb::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 5px;
+  width: 2px;
+  height: 20px;
+  background: linear-gradient(to bottom, var(--wmo-accent), transparent);
+}
+
+/* ---- map path theming (ORDER MATTERS: base → dim → hover → tints → on) ---- */
+
+.wmo-map .wmo-country {
+  fill: var(--wmo-land);
+  stroke: none;
+  vector-effect: non-scaling-stroke; /* px-constant borders at any scale */
+  pointer-events: fill;
+}
+
+/* drill levels dim everything that is not part of the selection */
+.wmo-track[data-drill="continent"] .wmo-country:not(.wmo-cont-in),
+.wmo-track[data-drill="country"] .wmo-country:not(.wmo-on),
+.wmo-track[data-drill="province"] .wmo-country:not(.wmo-on):not(.wmo-country-of) {
+  fill: var(--wmo-land-dim);
+  opacity: 0.55;
+}
+
+/* hover feedback (after the dim rules so it un-dims; before .wmo-on so the
+ * actual selection always wins) */
+.wmo-track[data-drill] .wmo-country.wmo-hover {
+  fill: var(--wmo-land-hover);
+  opacity: 1;
+}
+
+/* continent level: member countries get the accent tint */
+.wmo-map .wmo-country.wmo-cont-in {
+  fill: var(--wmo-land-cont);
+  opacity: 1;
+}
+
+/* province level: the containing country is the stroked outline */
+.wmo-map .wmo-country.wmo-country-of {
+  fill: var(--wmo-land-dim);
+  opacity: 1;
+  stroke: var(--wmo-accent);
+  stroke-width: 1.1px;
+}
+
+/* the selected country / province (the accent highlight) */
+.wmo-track[data-drill] .wmo-country.wmo-on {
+  fill: var(--wmo-accent);
+  opacity: 1;
+  stroke: none;
+}
+
+/* inside a selected country, province borders become visible */
+.wmo-track[data-drill] .wmo-country.wmo-on.wmo-province {
+  stroke: var(--wmo-ocean);
+  stroke-width: 0.7px;
+}
+
+/* ---- loading / error overlays ---- */
+
+.wmo-loading,
+.wmo-error {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  font: 10px/1.4 var(--dock-font, system-ui);
+  text-align: center;
+}
+
+.wmo-spinner {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--dock-border);
+  border-top-color: var(--wmo-accent);
+  animation: wmo-spin 0.9s linear infinite;
+}
+
+@keyframes wmo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.wmo-retry {
+  padding: 3px 12px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: var(--dock-card, var(--dock-bg-alt));
+  color: var(--dock-fg);
+  font: 600 10px/1.4 var(--dock-font, system-ui);
+  cursor: pointer;
+}
+
+.wmo-retry:hover {
+  border-color: var(--wmo-accent);
+  color: var(--wmo-accent);
+}
+
+.wmo-retry:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--dock-bg), 0 0 0 4px var(--wmo-accent);
+}
+
+/* ==========================================================================
+ * Part 2 — the cascading geo lists (.gl-*)
+ * ========================================================================== */
+
+.gl-root {
+  --gl-accent: var(--board-accent, var(--dock-ci, #d9ff66));
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  font-family: var(--dock-font, system-ui);
+  color: var(--dock-fg);
+}
+
+/* the three columns share one row and wrap to a stacked layout when the
+ * host gets narrower than ~2 columns (docking side panels) */
+.gl-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
+  align-content: flex-start;
+}
+
+.gl-col {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-card, var(--dock-bg-alt));
+  overflow: hidden;
+}
+
+.gl-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--dock-border);
+  background: var(--dock-bg-muted, var(--dock-bg-alt));
+}
+
+.gl-col-title {
+  font: 700 9.5px/1.2 var(--dock-font, system-ui);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gl-clear {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--dock-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dock-fg);
+  font: 700 10px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+}
+
+.gl-clear:hover {
+  border-color: var(--gl-accent);
+  color: var(--gl-accent);
+}
+
+.gl-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 380px;
+  padding: 4px;
+}
+
+.gl-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 7px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dock-fg);
+  font: 11px/1.35 var(--dock-font, system-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.gl-item:hover {
+  background: var(--dock-bg-muted, var(--dock-bg-alt));
+}
+
+.gl-item-on {
+  background: color-mix(in srgb, var(--gl-accent) 16%, transparent);
+}
+
+.gl-item-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gl-item-check {
+  flex: none;
+  opacity: 0;
+  color: var(--gl-accent);
+  font: 700 10px/1 var(--dock-font, system-ui);
+}
+
+.gl-item-on .gl-item-check {
+  opacity: 1;
+}
+
+.gl-hint {
+  flex: 1 1 auto;
+  padding: 14px 10px;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  font: 10px/1.5 var(--dock-font, system-ui);
+  text-align: center;
+}

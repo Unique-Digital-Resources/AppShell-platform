@@ -1,0 +1,1022 @@
+/*
+ * AppShell — website Documentation page styles.
+ *
+ * The page is a docs SITE: the sticky LEFT side pages menu (a chip bar on
+ * small screens) beside the content area that holds ONE page at a time —
+ * the Overview (pages cards + spec documents + downloads), the Structure
+ * page (the ARCHITECTURE EXPLORER isolated in its own box), the UI docking
+ * rules catalog, and the SPEC markdown pages (the docs-md typography).
+ * Built on the shared site chrome; colors flow through the --dock-* tokens.
+ */
+
+.ash-soon-chip--lg {
+  padding: 4px 12px;
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------------------ */
+/* The documentation pages row                                          */
+/* ------------------------------------------------------------------ */
+
+.ash-doc-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.ash-doc-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 18px 16px;
+  border: 1px dashed color-mix(in srgb, var(--dock-border) 130%, transparent);
+  border-radius: calc(var(--dock-radius) + 4px);
+  background: color-mix(in srgb, var(--dock-card) 40%, transparent);
+}
+
+.ash-doc-page h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--dock-fg-muted);
+}
+
+.ash-doc-page h3 .ash-soon-chip {
+  font-weight: 600;
+}
+
+.ash-doc-page p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--dock-fg-muted);
+}
+
+/* the ONE live page card */
+.ash-doc-page.is-live {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--dock-ci) 45%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 6%, var(--dock-card));
+}
+
+.ash-doc-page.is-live h3 {
+  color: var(--dock-fg);
+}
+
+.ash-doc-live-chip {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--dock-ci) 42%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dock-ci) 10%, transparent);
+  color: var(--dock-ci);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ */
+/* The architecture explorer                                            */
+/* ------------------------------------------------------------------ */
+
+.arch-explorer {
+  --arch-accent: var(--dock-ct);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* the breadcrumb + back row */
+.arch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.arch-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.arch-crumb {
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dock-fg-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.arch-crumb:hover {
+  color: var(--dock-fg);
+  background: var(--dock-bg-muted);
+}
+
+.arch-crumb.is-current {
+  color: var(--arch-accent);
+  border-color: color-mix(in srgb, var(--arch-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--arch-accent) 10%, transparent);
+  cursor: default;
+}
+
+.arch-crumb-sep {
+  color: var(--dock-fg-muted);
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.arch-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: var(--dock-card);
+  color: var(--dock-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.arch-back::before {
+  content: "←";
+  color: var(--arch-accent);
+}
+
+.arch-back:hover {
+  border-color: color-mix(in srgb, var(--arch-accent) 40%, transparent);
+}
+
+/* the level header */
+.arch-level-title {
+  margin: 4px 0 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.arch-level-desc {
+  margin: 0;
+  max-width: 720px;
+  color: var(--dock-fg-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* the bento grid of the level's components */
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(148px, auto);
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.arch-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px 17px;
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 5px);
+  background: var(--dock-card);
+  color: var(--dock-fg);
+  font-family: inherit;
+  text-align: left;
+  animation: arch-box-reveal 340ms cubic-bezier(0.22, 0.7, 0.3, 1) backwards;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+@keyframes arch-box-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* drillable boxes are buttons */
+button.arch-box {
+  cursor: pointer;
+}
+
+button.arch-box:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--arch-accent) 55%, transparent);
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.6);
+}
+
+button.arch-box:focus-visible {
+  outline: 2px solid var(--arch-accent);
+  outline-offset: 1px;
+}
+
+/* the box being drilled INTO — zooms away while its level reveals */
+.arch-box.is-zooming {
+  transform: scale(1.32);
+  opacity: 0;
+  transition:
+    transform 200ms ease-in,
+    opacity 200ms ease-in;
+  pointer-events: none;
+}
+
+/* bento spans */
+.arch-box--wide {
+  grid-column: span 2;
+}
+
+.arch-box--tall {
+  grid-row: span 2;
+}
+
+.arch-box--big {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* the project-part tag chip */
+.arch-box-tag {
+  align-self: flex-start;
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--arch-accent) 40%, transparent);
+  border-radius: 999px;
+  color: var(--arch-accent);
+  font-family: var(--ash-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.arch-box-title {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.arch-box-desc {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* the parts count + drill arrow (drillable boxes only) */
+.arch-box-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--dock-fg-muted);
+  font-family: var(--ash-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.arch-box-count-arrow {
+  color: var(--arch-accent);
+  transition: transform 150ms ease;
+}
+
+button.arch-box:hover .arch-box-count-arrow {
+  transform: translateX(3px);
+}
+
+/* the planned parts (dimmed, dashed) */
+.arch-box--planned {
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.85;
+}
+
+.arch-box--planned .arch-box-tag {
+  border-color: color-mix(in srgb, var(--dock-fg-muted) 45%, transparent);
+  color: var(--dock-fg-muted);
+}
+
+.arch-box--planned .arch-box-title::after {
+  content: " · planned";
+  color: var(--dock-fg-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* leaf parts (no children — not drillable) */
+.arch-box--leaf {
+  cursor: default;
+}
+
+.arch-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 14px 2px;
+  color: var(--dock-fg-muted);
+  font-size: 12.5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Specification documents list + download (kept from the old page)    */
+/* ------------------------------------------------------------------ */
+
+.ash-docs {
+  margin: 0;
+}
+
+.ash-doc {
+  display: grid;
+  grid-template-columns: minmax(280px, 430px) 1fr;
+  align-items: start;
+  gap: 6px 32px;
+  padding: 14px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--dock-border) 70%, transparent);
+}
+
+.ash-doc:last-child {
+  border-bottom: none;
+}
+
+.ash-doc dt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ash-doc dt svg {
+  width: 15px;
+  height: 15px;
+  color: var(--dock-fg-muted);
+  flex: none;
+}
+
+.ash-doc-path {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  font-family: var(--ash-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dock-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.ash-doc dd {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                           */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .arch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .arch-box--big {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+
+  .arch-box--tall {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 680px) {
+  .arch-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .arch-box--wide {
+    grid-column: auto;
+  }
+
+  .arch-box--big {
+    grid-column: auto;
+  }
+
+  .arch-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ash-doc {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch-box {
+    animation: none;
+  }
+
+  .arch-box.is-zooming {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The UI Docking System rules & specs catalog (the binding sub-page)  */
+/* ------------------------------------------------------------------ */
+
+.ash-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* the filter chips row */
+.ash-rules-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ash-rules-chip {
+  padding: 5px 14px;
+  border: 1px solid color-mix(in srgb, var(--dock-ce) 38%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dock-fg-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.ash-rules-chip:hover {
+  color: var(--dock-fg);
+  background: var(--dock-bg-muted);
+}
+
+.ash-rules-chip.is-active {
+  color: var(--dock-ce);
+  border-color: color-mix(in srgb, var(--dock-ce) 55%, transparent);
+  background: color-mix(in srgb, var(--dock-ce) 12%, transparent);
+}
+
+/* the rule cards */
+.ash-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ash-rule {
+  border: 1px solid color-mix(in srgb, var(--dock-border) 110%, transparent);
+  border-radius: calc(var(--dock-radius) + 4px);
+  background: color-mix(in srgb, var(--dock-card) 55%, transparent);
+  overflow: hidden;
+}
+
+.ash-rule[open] {
+  border-color: color-mix(in srgb, var(--dock-ce) 45%, transparent);
+  background: color-mix(in srgb, var(--dock-ce) 4%, var(--dock-card));
+}
+
+.ash-rule-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  cursor: pointer;
+  list-style: none; /* the marker is our own caret */
+  user-select: none;
+}
+
+.ash-rule-head::-webkit-details-marker {
+  display: none;
+}
+
+.ash-rule-head:hover .ash-rule-title {
+  color: var(--dock-fg);
+}
+
+.ash-rule-id {
+  flex: none;
+  min-width: 38px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--dock-ce) 40%, transparent);
+  border-radius: min(var(--dock-radius), 6px);
+  background: color-mix(in srgb, var(--dock-ce) 9%, transparent);
+  color: var(--dock-ce);
+  font-family: var(--ash-mono);
+  font-size: 11px;
+  font-weight: 650;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+.ash-rule-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--dock-fg);
+  font-size: 13.5px;
+  font-weight: 620;
+  transition: color 140ms ease;
+}
+
+.ash-rule-group-chip {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ash-rule-caret {
+  flex: none;
+  color: var(--dock-fg-muted);
+  font-size: 12px;
+  transition: transform 160ms ease;
+}
+
+.ash-rule[open] .ash-rule-caret {
+  transform: rotate(180deg);
+}
+
+/* the expanded body */
+.ash-rule-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 2px 16px 15px 66px;
+  border-top: 1px dashed color-mix(in srgb, var(--dock-border) 90%, transparent);
+  padding-top: 12px;
+}
+
+.ash-rule-statement {
+  margin: 0;
+  color: var(--dock-fg);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ash-rule-rationale {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.ash-rule-enforcement {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.ash-rule-enforcement code {
+  font-family: var(--ash-mono);
+  font-size: 11px;
+  color: var(--dock-ce);
+  overflow-wrap: anywhere;
+}
+
+.ash-rules-count {
+  margin: 2px 2px 0;
+  color: var(--dock-fg-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 680px) {
+  .ash-rule-head {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 12px 13px;
+  }
+
+  .ash-rule-body {
+    padding: 10px 13px 13px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The docs site: side pages menu + one visible page                   */
+/* ------------------------------------------------------------------ */
+
+/* the two-column docs layout (menu + content), inside one ash-container */
+.docs-site {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 40px 44px;
+  align-items: start;
+  padding-top: 40px;
+  padding-bottom: 72px;
+}
+
+/* the sticky LEFT pages menu */
+.docs-nav {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.docs-nav nav {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.docs-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.docs-nav-label {
+  padding: 0 10px 5px;
+  color: var(--dock-fg-muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.docs-nav-btn {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--dock-radius);
+  background: transparent;
+  color: var(--dock-fg-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.docs-nav-btn:hover {
+  color: var(--dock-fg);
+  background: var(--dock-bg-muted);
+}
+
+.docs-nav-btn.is-active {
+  color: var(--dock-fg);
+  background: var(--dock-bg-muted);
+  box-shadow: inset 2px 0 0 var(--dock-ci);
+  font-weight: 620;
+}
+
+/* the content area — holds EXACTLY one page element at a time */
+.docs-body {
+  min-width: 0;
+}
+
+/* sections inside a docs page sit in the content column */
+.docs-body .ash-section {
+  padding: 48px 0;
+}
+
+/* the per-page header (the docs-site's own hero) */
+.docs-page-head {
+  padding: 6px 0 0;
+}
+
+.docs-page-head .ash-kicker {
+  margin-bottom: 10px;
+}
+
+.docs-page-head h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.8rem, 3.8vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.docs-page-lead {
+  margin: 0;
+  max-width: 660px;
+  color: var(--dock-fg-muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+/* live documentation cards are real links to the pages */
+a.ash-doc-page {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.ash-doc-page.is-live:hover,
+a.ash-doc-page.is-live:focus-visible {
+  border-color: color-mix(in srgb, var(--dock-ci) 55%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* The structure page: the explorer's isolated box                     */
+/* ------------------------------------------------------------------ */
+
+/* the custom structure graph gets its own visual island (mirrors
+ * .te-pane in the theme editor: border + card + radius + overflow) */
+.docs-island {
+  padding: 18px;
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 4px);
+  background: var(--dock-card);
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* The SPEC markdown pages (the docs-md typography)                   */
+/* ------------------------------------------------------------------ */
+
+.docs-md-host {
+  min-width: 0;
+}
+
+.docs-md {
+  max-width: 780px;
+  color: var(--dock-fg);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.docs-md > :first-child {
+  margin-top: 0;
+}
+
+.docs-md h1,
+.docs-md h2,
+.docs-md h3,
+.docs-md h4 {
+  margin: 30px 0 10px;
+  color: var(--dock-fg);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.docs-md h1 {
+  font-size: 25px;
+}
+
+.docs-md h2 {
+  padding-bottom: 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--dock-border) 85%, transparent);
+  font-size: 19px;
+}
+
+.docs-md h3 {
+  font-size: 16px;
+}
+
+.docs-md h4 {
+  font-size: 14px;
+}
+
+.docs-md p {
+  margin: 10px 0;
+}
+
+.docs-md ul,
+.docs-md ol {
+  margin: 10px 0;
+  padding-left: 26px;
+}
+
+.docs-md li {
+  margin: 4px 0;
+}
+
+.docs-md li::marker {
+  color: var(--dock-fg-muted);
+}
+
+.docs-md strong {
+  color: var(--dock-fg);
+  font-weight: 650;
+}
+
+.docs-md a {
+  color: var(--dock-ct);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* inline code */
+.docs-md code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-ce);
+  font-family: var(--ash-mono, ui-monospace, monospace);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* code blocks */
+.docs-md pre {
+  margin: 14px 0;
+  padding: 13px 15px;
+  border-radius: var(--dock-radius);
+  background: var(--dock-bg-muted);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.docs-md pre code {
+  padding: 0;
+  background: transparent;
+  color: var(--dock-fg);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: normal;
+}
+
+/* tables scroll INSIDE the content column, never widen the page */
+.docs-md table {
+  display: block;
+  max-width: 100%;
+  margin: 14px 0;
+  border-collapse: collapse;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  font-size: 13px;
+}
+
+.docs-md th,
+.docs-md td {
+  padding: 7px 11px;
+  border: 1px solid color-mix(in srgb, var(--dock-border) 90%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.docs-md th {
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg);
+  font-weight: 620;
+}
+
+.docs-md blockquote {
+  margin: 14px 0;
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid var(--dock-ct);
+  color: var(--dock-fg-muted);
+}
+
+.docs-md blockquote p {
+  margin: 6px 0;
+}
+
+.docs-md hr {
+  margin: 28px 0;
+  border: none;
+  border-top: 1px solid var(--dock-border);
+}
+
+/* the loading + fallback rows of a markdown page */
+.docs-md-status {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 13px;
+}
+
+.docs-md-error {
+  margin: 0;
+  padding: 13px 16px;
+  border: 1px dashed color-mix(in srgb, var(--dock-ce) 45%, transparent);
+  border-radius: var(--dock-radius);
+  color: var(--dock-fg-muted);
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive — the side menu becomes a horizontal chip bar            */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 959px) {
+  .docs-site {
+    display: block;
+    padding-top: 14px;
+    padding-bottom: 48px;
+  }
+
+  /* the sticky chip bar above the content */
+  .docs-nav {
+    position: sticky;
+    top: 57px; /* just under the sticky site header */
+    z-index: 20;
+    max-height: none;
+    overflow: hidden;
+    border-bottom: 1px solid var(--dock-border);
+    background: color-mix(in srgb, var(--dock-bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .docs-nav nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 10px 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .docs-nav nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* the groups flatten into the single scrollable row */
+  .docs-nav-group {
+    display: contents;
+  }
+
+  .docs-nav-label {
+    flex: none;
+    padding: 0;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .docs-nav-btn {
+    flex: none;
+    width: auto;
+    padding: 6px 13px;
+    border-color: color-mix(in srgb, var(--dock-border) 120%, transparent);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .docs-nav-btn.is-active {
+    color: var(--dock-ci);
+    border-color: color-mix(in srgb, var(--dock-ci) 55%, transparent);
+    background: color-mix(in srgb, var(--dock-ci) 10%, transparent);
+    box-shadow: none;
+  }
+
+  .docs-body .ash-section {
+    padding: 40px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-nav-btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,887 @@
+/*
+ * Reusable UI (vanilla) — World-3D components (3D viewport + scene tree)
+ * ======================================================================
+ *
+ * Styles for the three.js 3D viewport component (.vp3d-*) and the scene
+ * tree outliner (.st3d-*). Colors flow through the shell's --dock-* /
+ * --board-* CSS variables plus the component's own --vp3d-* tokens (axis
+ * colors are a viewport convention — red X / green Y / blue Z — kept as
+ * variables so themes may tune them).
+ *
+ * Architecture position: shared/reusable-ui/vanilla/styles.
+ * Spec: docs/02-formal-architecture-specification.md §14.3, §18.
+ */
+
+/* ---- viewport axis tokens (themeable) ---- */
+:root {
+  --vp3d-axis-x: #ff5c5c;
+  --vp3d-axis-y: #5cff74;
+  --vp3d-axis-z: #5c9dff;
+}
+
+/* ==================== 3D viewport ==================== */
+
+.vp3d-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--vp3d-bg, var(--board-bg, #101014));
+  border-radius: var(--dock-radius, 8px);
+  outline: none;
+}
+
+.vp3d-root:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--dock-fg-muted, rgba(255, 255, 255, 0.25));
+}
+
+.vp3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none; /* navigation owns all gestures */
+  cursor: grab;
+}
+
+.vp3d-orbiting .vp3d-canvas {
+  cursor: grabbing;
+}
+
+.vp3d-panning .vp3d-canvas {
+  cursor: move;
+}
+
+/* ---- HUD overlays ---- */
+
+.vp3d-hud {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  font: 500 11px/1.5 var(--dock-font, inherit);
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.72));
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.vp3d-tl {
+  top: 8px;
+  left: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* the top-left HUD stacks: badges row + gizmo toolbar row */
+.vp3d-hud-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.vp3d-bl {
+  bottom: 8px;
+  left: 10px;
+}
+
+.vp3d-br {
+  bottom: 8px;
+  right: 10px;
+}
+
+.vp3d-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--dock-overlay-bg, rgba(16, 16, 22, 0.72));
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.1));
+  white-space: nowrap;
+}
+
+.vp3d-active-name {
+  color: var(--dock-fg, #fff);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 40ch;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.vp3d-hint {
+  opacity: 0.62;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .vp3d-br {
+    display: none; /* no room for the hint on narrow docks */
+  }
+  .vp3d-gizmo-host {
+    width: 86px;
+    height: 86px;
+  }
+}
+
+/* ---- transform-gizmo HUD toolbar (top-left, under the badges) ---- */
+
+.vp3d-gizmo-toolbar {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--dock-radius, 999px);
+  background: var(--dock-overlay-bg, rgba(16, 16, 22, 0.72));
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.1));
+  backdrop-filter: blur(var(--dock-overlay-blur, 6px));
+  -webkit-backdrop-filter: blur(var(--dock-overlay-blur, 6px));
+  pointer-events: auto; /* the HUD layer is inert; the toolbar is not */
+}
+
+.vp3d-gtool {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  border-radius: calc(var(--dock-radius, 999px) - 3px);
+  background: transparent;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.62));
+  cursor: pointer;
+}
+
+.vp3d-gtool:hover {
+  background: var(--dock-bg-muted, rgba(255, 255, 255, 0.1));
+  color: var(--dock-fg, #fff);
+}
+
+.vp3d-gtool:focus-visible {
+  outline: 1px solid var(--dock-fg, #fff);
+  outline-offset: -1px;
+}
+
+.vp3d-gtool[data-active="true"] {
+  color: var(--dock-ce, #ff8a3c);
+  background: color-mix(in srgb, var(--dock-ce, #ff8a3c) 16%, transparent);
+}
+
+.vp3d-gtool svg {
+  display: block;
+}
+
+.vp3d-gtool svg * {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the space toggle carries its label next to the globe icon */
+.vp3d-gtool-space {
+  width: auto;
+  min-width: 26px;
+  padding: 0 8px;
+  font: 600 9px/1 var(--dock-font, inherit);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* the visibility eye: a slash when the gizmo is hidden */
+.vp3d-gtool-eye .vp3d-eyeoff {
+  display: none;
+}
+
+.vp3d-gtool-eye[data-active="false"] .vp3d-eyeoff {
+  display: inline;
+}
+
+/* gizmo drag owns the cursor */
+.vp3d-gizmo-dragging .vp3d-canvas {
+  cursor: grabbing;
+}
+
+/* ---- axis navigation gizmo (top-right) ---- */
+
+.vp3d-gizmo-host {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 104px;
+  height: 104px;
+  pointer-events: auto;
+}
+
+.vp3d-compass {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: grab;
+}
+
+.vp3d-compass:active {
+  cursor: grabbing;
+}
+
+/* ---- the circular roll ruler (clock-like ring) ---- */
+
+.vp3d-ring-track {
+  fill: var(--dock-overlay-bg, rgba(16, 16, 22, 0.55));
+  stroke: var(--dock-border, rgba(255, 255, 255, 0.12));
+  stroke-width: 1;
+}
+
+.vp3d-ring-tick {
+  stroke: var(--dock-fg-muted, rgba(255, 255, 255, 0.4));
+  stroke-width: 1;
+}
+
+.vp3d-ring-tick-major {
+  stroke: var(--dock-fg, rgba(255, 255, 255, 0.78));
+  stroke-width: 1.6;
+}
+
+.vp3d-ring-lbl {
+  font: 600 8px/1 var(--dock-font, inherit);
+  fill: var(--dock-fg-muted, rgba(255, 255, 255, 0.62));
+  pointer-events: none;
+  user-select: none;
+}
+
+.vp3d-ring-needle path {
+  fill: var(--dock-ce, #ff8a3c);
+  stroke: none;
+}
+
+/* the ring's drag annulus (transparent thick stroke) */
+.vp3d-ring-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: alias;
+  pointer-events: stroke;
+}
+
+.vp3d-ring-hit:hover {
+  stroke: color-mix(in srgb, var(--dock-ce, #ff8a3c) 14%, transparent);
+}
+
+/* ---- the view cube (6 faces + 12 edges + 8 corners) ----
+ * The cube DOM is STABLE (built once; only geometry attributes update per
+ * frame), so :hover highlights persist and re-evaluate normally. Hover
+ * colors: faces brighten in their OWN AXIS tint with an accent stroke;
+ * edges glow in the accent; vertices fill with the accent. */
+
+.vp3d-cube {
+  cursor: grab;
+}
+
+.vp3d-cube:active {
+  cursor: grabbing;
+}
+
+.vp3d-cube-face {
+  stroke: var(--dock-border, rgba(255, 255, 255, 0.28));
+  stroke-width: 1;
+  transition: fill 100ms ease, stroke 100ms ease, opacity 100ms ease;
+  cursor: pointer;
+}
+
+.vp3d-cube-face[data-facing="false"] {
+  opacity: 0.35;
+}
+
+/* OPAQUE axis tints — the front faces fully cover the dimmed back faces
+ * (semi-transparent fills let the back faces bleed through, flattening the
+ * cube into a muddy hexagon). Mixed over a dark base for depth. */
+.vp3d-face-x {
+  fill: color-mix(in srgb, var(--vp3d-axis-x) 34%, #16161e);
+}
+
+.vp3d-face-y {
+  fill: color-mix(in srgb, var(--vp3d-axis-y) 34%, #16161e);
+}
+
+.vp3d-face-z {
+  fill: color-mix(in srgb, var(--vp3d-axis-z) 34%, #16161e);
+}
+
+/* hover: the face brightens in its OWN axis color (suitable — the axis
+ * identity stays readable) + the shared accent outline */
+.vp3d-cube-face:hover,
+.vp3d-cube-face:focus-visible {
+  stroke: var(--dock-ce, #ff8a3c);
+  stroke-width: 1.6;
+  opacity: 1;
+}
+.vp3d-cube-face.vp3d-face-x:hover,
+.vp3d-cube-face.vp3d-face-x:focus-visible {
+  fill: color-mix(in srgb, var(--vp3d-axis-x) 66%, #16161e);
+}
+.vp3d-cube-face.vp3d-face-y:hover,
+.vp3d-cube-face.vp3d-face-y:focus-visible {
+  fill: color-mix(in srgb, var(--vp3d-axis-y) 66%, #16161e);
+}
+.vp3d-cube-face.vp3d-face-z:hover,
+.vp3d-cube-face.vp3d-face-z:focus-visible {
+  fill: color-mix(in srgb, var(--vp3d-axis-z) 66%, #16161e);
+}
+
+.vp3d-cube-lbl {
+  font: 700 11px/1 var(--dock-font, inherit);
+  fill: rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---- edge + vertex hotspots (the REAL geometry is the target) ---- */
+
+/* an EDGE hotspot: a fat transparent hit stroke + the visible edge core.
+ * The edge segment itself is the click target — no abstract dots. Hover:
+ * the accent core + a soft accent halo band along the segment. */
+.vp3d-cube-edge .vp3d-edge-hit {
+  stroke: transparent;
+  stroke-width: 10;
+  stroke-linecap: round;
+  cursor: pointer;
+  pointer-events: stroke;
+  transition: stroke 100ms ease;
+}
+.vp3d-cube-edge .vp3d-edge-core {
+  stroke: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: stroke 100ms ease, stroke-width 100ms ease;
+}
+.vp3d-cube-edge:hover .vp3d-edge-core,
+.vp3d-cube-edge:focus-visible .vp3d-edge-core,
+.vp3d-cube-edge.drag-over .vp3d-edge-core {
+  stroke: var(--dock-ce, #ff8a3c);
+  stroke-width: 3.2;
+}
+.vp3d-cube-edge:hover .vp3d-edge-hit,
+.vp3d-cube-edge:focus-visible .vp3d-edge-hit {
+  stroke: color-mix(in srgb, var(--dock-ce, #ff8a3c) 30%, transparent);
+}
+
+/* a VERTEX hotspot: a fat transparent hit diamond + the visible diamond.
+ * The corner itself is the click target. Hover: accent fill + light rim. */
+.vp3d-cube-vertex .vp3d-vertex-hit {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+  transition: fill 100ms ease;
+}
+.vp3d-cube-vertex .vp3d-vertex-core {
+  fill: var(--dock-bg-muted, rgba(24, 24, 32, 0.9));
+  stroke: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  stroke-width: 1.1;
+  pointer-events: none;
+  transition: fill 100ms ease, stroke 100ms ease;
+}
+.vp3d-cube-vertex:hover .vp3d-vertex-core,
+.vp3d-cube-vertex:focus-visible .vp3d-vertex-core,
+.vp3d-cube-vertex.drag-over .vp3d-vertex-core {
+  fill: var(--dock-ce, #ff8a3c);
+  stroke: var(--dock-fg, #fff);
+  stroke-width: 1.6;
+}
+.vp3d-cube-vertex:hover .vp3d-vertex-hit,
+.vp3d-cube-vertex:focus-visible .vp3d-vertex-hit {
+  fill: color-mix(in srgb, var(--dock-ce, #ff8a3c) 22%, transparent);
+}
+
+.vp3d-cube-edge:focus-visible,
+.vp3d-cube-vertex:focus-visible,
+.vp3d-cube-face:focus-visible {
+  outline: none;
+}
+
+/* ==================== scene tree outliner ==================== */
+
+.st3d-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--dock-fg, #fff);
+  font: 500 12px/1.45 var(--dock-font, inherit);
+}
+
+.st3d-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--dock-border, rgba(255, 255, 255, 0.09));
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.6));
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex: none;
+}
+
+.st3d-count {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--dock-bg-muted, rgba(255, 255, 255, 0.07));
+  font-variant-numeric: tabular-nums;
+}
+
+/* the scrolling body — the shell's auto-hide overlay scrollbar system
+   discovers it (overflow: auto inside .osb-scope) — no native scrollbar */
+.st3d-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 4px 10px;
+}
+
+.st3d-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 3px 6px 3px 2px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.st3d-row:hover {
+  background: var(--dock-bg-muted, rgba(255, 255, 255, 0.05));
+}
+
+.st3d-row[data-sel="true"] {
+  background: color-mix(in srgb, var(--dock-ce, #ff8a3c) 16%, transparent);
+  border-color: color-mix(in srgb, var(--dock-ce, #ff8a3c) 38%, transparent);
+}
+
+.st3d-row[data-active="true"] {
+  background: color-mix(in srgb, var(--dock-ce, #ff8a3c) 26%, transparent);
+  border-color: color-mix(in srgb, var(--dock-ce, #ff8a3c) 62%, transparent);
+}
+
+.st3d-row[data-hidden-parent="true"] {
+  opacity: 0.55;
+}
+
+.st3d-twisty {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  font-size: 9px;
+  transition: transform 120ms var(--dock-anim, 120ms) ease;
+}
+
+.st3d-twisty[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+.st3d-twisty-spacer {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.st3d-kind {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.62));
+}
+
+.st3d-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st3d-row[data-hidden="true"] .st3d-name {
+  opacity: 0.5;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.st3d-eye {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  cursor: pointer;
+}
+
+.st3d-eye:hover {
+  background: var(--dock-bg-muted, rgba(255, 255, 255, 0.1));
+  color: var(--dock-fg, #fff);
+}
+
+.st3d-eye[data-hidden="true"] {
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.3));
+}
+
+.st3d-rename {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--dock-bg, #101014);
+  border: 1px solid var(--dock-ce, #ff8a3c);
+  border-radius: 4px;
+  padding: 0 4px;
+  outline: none;
+}
+
+.st3d-empty {
+  padding: 18px 12px;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.45));
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---- scene tree: drag-to-parent + tags ---- */
+
+.st3d-row {
+  transition: box-shadow 100ms ease, background 100ms ease;
+}
+
+.st3d-row[draggable="true"] {
+  cursor: grab;
+}
+
+.st3d-row.st3d-dragging {
+  opacity: 0.45;
+}
+
+.st3d-row.st3d-drop-into {
+  box-shadow: inset 0 0 0 2px var(--dock-ce, #ff8a3c);
+  background: color-mix(in srgb, var(--dock-ce, #ff8a3c) 12%, transparent);
+}
+
+.st3d-hbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  cursor: pointer;
+}
+
+.st3d-hbtn:hover {
+  color: var(--dock-ce, #ff8a3c);
+  border-color: color-mix(in srgb, var(--dock-ce, #ff8a3c) 50%, transparent);
+}
+
+.st3d-hbtn.active {
+  color: var(--dock-ci, #4fd1a5);
+  border-color: color-mix(in srgb, var(--dock-ci, #4fd1a5) 55%, transparent);
+  background: color-mix(in srgb, var(--dock-ci, #4fd1a5) 12%, transparent);
+}
+
+/* ---- the filter bar (type · name · tag) ---- */
+
+.st3d-filters {
+  display: none; /* toggled by the header funnel */
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--dock-border, rgba(255, 255, 255, 0.09));
+  background: var(--dock-bg-muted, rgba(0, 0, 0, 0.2));
+}
+.st3d-filter-input {
+  flex: 1 1 auto;
+  min-width: 40px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+  border-radius: 5px;
+  background: var(--dock-bg, rgba(0, 0, 0, 0.35));
+  color: var(--dock-fg, #e6e6ef);
+  font-size: 11px;
+}
+.st3d-filter-input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--dock-ci, #4fd1a5) 55%, transparent);
+}
+.st3d-filter-select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 46%;
+  height: 22px;
+  padding: 0 2px;
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+  border-radius: 5px;
+  background: var(--dock-bg, rgba(0, 0, 0, 0.35));
+  color: var(--dock-fg, #e6e6ef);
+  font-size: 10px;
+}
+.st3d-filter-select:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--dock-ci, #4fd1a5) 55%, transparent);
+}
+.st3d-filter-clear {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.6));
+  font-size: 9px;
+  cursor: pointer;
+}
+.st3d-filter-clear:hover {
+  color: #f87171;
+  border-color: color-mix(in srgb, #f87171 50%, transparent);
+}
+.st3d-twisty[data-filter-locked="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.st3d-chips {
+  display: inline-flex;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+
+.st3d-chip {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dock-ce, #ff8a3c) 22%, transparent);
+  color: var(--dock-fg, #fff);
+  font-size: 9.5px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.st3d-tagbtn {
+  flex: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  cursor: pointer;
+}
+
+.st3d-row:hover .st3d-tagbtn,
+.st3d-tagbtn:focus-visible {
+  display: inline-flex;
+}
+
+.st3d-tagbtn:hover {
+  color: var(--dock-ce, #ff8a3c);
+  background: var(--dock-bg-muted, rgba(255, 255, 255, 0.08));
+}
+
+.st3d-popover {
+  position: absolute;
+  right: 6px;
+  top: 100%;
+  z-index: 40;
+  min-width: 168px;
+  max-width: 220px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+  background: var(--dock-bg-alt, #11111a);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.st3d-row.st3d-popover-host {
+  position: relative;
+  z-index: 41;
+}
+
+.st3d-popover-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  padding: 2px 4px 4px;
+}
+
+.st3d-popover-empty {
+  font-size: 11px;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  padding: 4px 6px 8px;
+}
+
+.st3d-popover-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg, #fff);
+  font: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.st3d-popover-item:hover {
+  background: var(--dock-bg-muted, rgba(255, 255, 255, 0.08));
+}
+
+.st3d-popover-item .st3d-chip {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  font-size: 10.5px;
+  line-height: 17px;
+}
+
+.st3d-popover-item[data-on="true"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dock-ce, #ff8a3c) 55%, transparent);
+}
+
+.st3d-popover-item .st3d-check {
+  flex: none;
+  color: var(--dock-ce, #ff8a3c);
+  font-weight: 700;
+}
+
+.st3d-popover-form {
+  display: flex;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+}
+
+.st3d-popover-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+  background: var(--dock-bg, #0a0a0f);
+  color: var(--dock-fg, #fff);
+  font: inherit;
+  font-size: 11.5px;
+}
+
+.st3d-popover-add {
+  flex: none;
+  width: 24px;
+  min-height: 24px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--dock-ce, #ff8a3c) 55%, transparent);
+  background: color-mix(in srgb, var(--dock-ce, #ff8a3c) 14%, transparent);
+  color: var(--dock-ce, #ff8a3c);
+  font: inherit;
+  cursor: pointer;
+}
+
+.st3d-manager-anchor {
+  position: absolute;
+  right: 6px;
+  top: 100%;
+  z-index: 42;
+}
+
+.st3d-popover-manager {
+  position: static;
+}
+
+.st3d-manager-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.st3d-manager-color {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.st3d-manager-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.12));
+  background: var(--dock-bg, #0a0a0f);
+  color: var(--dock-fg, #fff);
+  font: inherit;
+  font-size: 11px;
+}
+
+.st3d-manager-remove {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dock-fg-muted, rgba(255, 255, 255, 0.55));
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.st3d-manager-remove:hover {
+  color: #ff6b6b;
+  background: color-mix(in srgb, #ff6b6b 12%, transparent);
+}
+
+.st3d-head {
+  position: relative;
+}

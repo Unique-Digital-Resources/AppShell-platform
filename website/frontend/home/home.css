@@ -1,0 +1,690 @@
+/*
+ * AppShell — website home page styles (the redesigned landing view).
+ *
+ * Page-specific bands on top of the shared site chrome (site.css): the hero
+ * (status pill, headline, CTAs), the ESTABLISHED APPS band (category tabs +
+ * vertical-scrolling 3-column tile grid | the selected app's screenshot
+ * preview with its overlay info box, meta chips and the circular logo frame
+ * riding the box's upper edge) and the explore band cards. All colors flow
+ * through the shared `--dock-*` theme variables.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+
+.ash-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 88px 0 56px;
+}
+
+.ash-hero::before {
+  content: "";
+  position: absolute;
+  inset: -160px 0 auto 0;
+  height: 480px;
+  pointer-events: none;
+  background: radial-gradient(
+    640px 320px at 50% 0%,
+    color-mix(in srgb, var(--dock-ci) 9%, transparent),
+    transparent 70%
+  );
+}
+
+.ash-hero .ash-container {
+  position: relative;
+  text-align: center;
+}
+
+.ash-hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  margin-bottom: 22px;
+  border: 1px solid color-mix(in srgb, var(--dock-ce) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dock-ce) 9%, transparent);
+  color: var(--dock-ce);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ash-hero-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dock-ce);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dock-ce) 70%, transparent);
+}
+
+.ash-hero h1 {
+  margin: 0 0 18px;
+  font-size: clamp(2.1rem, 5.2vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.ash-hero-accent {
+  background: linear-gradient(92deg, var(--dock-ci), var(--dock-ct));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--dock-ci);
+}
+
+.ash-hero-sub {
+  max-width: 700px;
+  margin: 0 auto 26px;
+  color: var(--dock-fg-muted);
+  font-size: clamp(0.98rem, 1.6vw, 1.1rem);
+  line-height: 1.65;
+}
+
+.ash-hero .ash-badges {
+  margin-bottom: 30px;
+}
+
+.ash-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Established apps — layout (picker | preview)                        */
+/* ------------------------------------------------------------------ */
+
+/* both sides share ONE row height — the picker box stretches to the
+ * preview side's height */
+.ash-apps-layout {
+  display: grid;
+  grid-template-columns: minmax(360px, 500px) minmax(0, 1fr);
+  gap: 26px;
+  align-items: stretch;
+}
+
+/* ------------------------------------------------------------------ */
+/* Left: the isolated, stylish tabs container box                       */
+/* ------------------------------------------------------------------ */
+
+.ash-apps-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid color-mix(in srgb, var(--dock-border) 120%, transparent);
+  border-radius: calc(var(--dock-radius) + 8px);
+  background: color-mix(in srgb, var(--dock-card) 60%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dock-fg) 4%, transparent);
+}
+
+.ash-apps-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ash-apps-tab {
+  padding: 6px 13px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: var(--dock-card);
+  color: var(--dock-fg-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.ash-apps-tab:hover {
+  color: var(--dock-fg);
+  border-color: color-mix(in srgb, var(--dock-fg) 26%, transparent);
+}
+
+.ash-apps-tab.is-active {
+  color: var(--dock-ci);
+  border-color: color-mix(in srgb, var(--dock-ci) 45%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 10%, transparent);
+}
+
+/* the vertical-scrolling 3-column grid of app BARS — fills the box */
+.ash-apps-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+  overflow-y: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border) transparent;
+}
+
+.ash-apps-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ash-apps-grid::-webkit-scrollbar-thumb {
+  background: var(--dock-border);
+  border-radius: 8px;
+}
+
+/* one app BAR — two horizontal sides: the logo left, name+desc right */
+.ash-app-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 2px);
+  background: var(--dock-card);
+  color: var(--dock-fg);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.ash-app-tile:hover {
+  border-color: color-mix(in srgb, var(--dock-fg) 28%, transparent);
+  transform: translateY(-2px);
+}
+
+.ash-app-tile.is-selected {
+  border-color: color-mix(in srgb, var(--dock-ci) 55%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 7%, var(--dock-card));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dock-ci) 35%, transparent);
+}
+
+.ash-app-tile-logo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--dock-border);
+  background: var(--dock-bg-alt);
+}
+
+.ash-app-tile-logo svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.ash-app-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ash-app-tile-name {
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+  /* narrow 3-up cells: the name wraps at spaces, never mid-word */
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.ash-app-tile-desc {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--dock-fg-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* the unused cells — a dashed placeholder with the 80%-opacity title */
+.ash-app-tile--soon {
+  cursor: default;
+  border-style: dashed;
+  background: transparent;
+  min-height: 64px;
+  align-items: center;
+  justify-content: center;
+}
+
+.ash-app-tile--soon:hover {
+  transform: none;
+  border-color: var(--dock-border);
+}
+
+.ash-app-tile-soon-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dock-fg-muted);
+  opacity: 0.8;
+}
+
+.ash-apps-more {
+  flex: none;
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--dock-fg-muted);
+}
+
+.ash-apps-more a {
+  color: var(--dock-ci);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--dock-ci) 35%, transparent);
+}
+
+.ash-apps-more a:hover {
+  border-bottom-color: var(--dock-ci);
+}
+
+/* ------------------------------------------------------------------ */
+/* Right: the selected app's preview                                   */
+/* ------------------------------------------------------------------ */
+
+.ash-app-preview {
+  position: relative;
+  min-width: 0;
+}
+
+.ash-app-shot {
+  position: relative;
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 6px);
+  background: var(--dock-card);
+  overflow: hidden;
+}
+
+.ash-app-shot-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9.4;
+  object-fit: cover;
+  object-position: top left;
+  background: var(--dock-bg-alt);
+}
+
+/* the overlay info box at the screenshot's bottom edge — FIXED height,
+ * its name/desc clamped to fit */
+.ash-app-info {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  height: 138px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  padding: 18px 20px 12px;
+  border: 1px solid color-mix(in srgb, var(--dock-border) 130%, transparent);
+  border-radius: calc(var(--dock-radius) + 3px);
+  background: color-mix(in srgb, var(--dock-bg-alt) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+  transition:
+    transform 260ms ease,
+    opacity 260ms ease,
+    visibility 260ms ease;
+}
+
+/* the OPEN APP button hides the overlay (auto-hide on the screenshot) */
+.ash-app-shot.is-info-hidden .ash-app-info {
+  transform: translateY(16px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* the circular logo frame riding the info box's upper edge */
+.ash-app-logo-ring {
+  position: absolute;
+  top: -30px;
+  left: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid var(--dock-bg-alt);
+  background: var(--dock-card);
+  box-shadow:
+    0 0 0 1px var(--dock-border),
+    0 10px 24px -10px rgba(0, 0, 0, 0.6);
+}
+
+.ash-app-logo-ring svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.ash-app-info-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  /* room for the logo ring overlapping from above */
+  margin-top: 12px;
+}
+
+.ash-app-name {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ash-app-desc {
+  margin: 0;
+  max-width: 560px;
+  color: var(--dock-fg-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ash-app-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.ash-app-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dock-bg) 55%, transparent);
+  color: var(--dock-fg-muted);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+
+.ash-app-meta-chip svg {
+  width: 12.5px;
+  height: 12.5px;
+}
+
+/* the repository chip is a real link */
+.ash-app-meta-chip--link {
+  text-decoration: none;
+  color: var(--dock-fg);
+  transition:
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.ash-app-meta-chip--link:hover {
+  color: var(--dock-ci);
+  border-color: color-mix(in srgb, var(--dock-ci) 40%, transparent);
+}
+
+/* the Open app button — rides the SCREENSHOT (top-right), not the box */
+.ash-app-open {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* the small info toggle (bottom-right of the screenshot) */
+.ash-app-info-toggle {
+  position: absolute;
+  right: 14px;
+  bottom: 162px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--dock-border) 130%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dock-bg-alt) 85%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--dock-fg-muted);
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.ash-app-info-toggle:hover {
+  color: var(--dock-ci);
+  border-color: color-mix(in srgb, var(--dock-ci) 40%, transparent);
+}
+
+.ash-app-shot.is-info-hidden .ash-app-info-toggle {
+  bottom: 14px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Explore band                                                        */
+/* ------------------------------------------------------------------ */
+
+.ash-explore {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (min-width: 1020px) {
+  .ash-explore {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ash-explore-card {
+  --ash-accent: var(--dock-ci);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px;
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 3px);
+  background: var(--dock-card);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.ash-explore-card--ct {
+  --ash-accent: var(--dock-ct);
+}
+
+.ash-explore-card--ce {
+  --ash-accent: var(--dock-ce);
+}
+
+.ash-explore-card--fg {
+  --ash-accent: var(--dock-fg-muted);
+}
+
+.ash-explore-card:hover {
+  border-color: color-mix(in srgb, var(--ash-accent) 45%, transparent);
+  transform: translateY(-2px);
+}
+
+.ash-explore-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ash-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--ash-accent) 10%, transparent);
+  color: var(--ash-accent);
+}
+
+.ash-explore-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.ash-explore-card h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.ash-explore-card h3 .ash-soon-chip {
+  font-weight: 600;
+}
+
+.ash-explore-card p {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.ash-explore-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  color: var(--ash-accent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ash-arrow {
+  transition: transform 160ms ease;
+}
+
+.ash-explore-card:hover .ash-arrow {
+  transform: translateX(3px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1020px) {
+  .ash-apps-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ash-apps-picker {
+    /* the equal-height pairing only holds beside the preview */
+    padding: 12px;
+  }
+
+  .ash-apps-grid {
+    flex: 0 0 auto;
+    max-height: 340px;
+  }
+}
+
+@media (max-width: 680px) {
+  .ash-hero {
+    padding: 60px 0 40px;
+  }
+
+  .ash-hero-ctas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ash-apps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 300px;
+  }
+
+  .ash-app-info {
+    /* taller fixed height on narrow widths (the meta chips wrap) */
+    height: 176px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    padding: 18px 14px 12px;
+  }
+
+  .ash-app-name {
+    font-size: 15px;
+  }
+
+  .ash-app-desc {
+    -webkit-line-clamp: 3;
+  }
+
+  .ash-app-open {
+    top: 10px;
+    right: 10px;
+    padding: 9px 13px;
+    font-size: 12.5px;
+  }
+
+  .ash-app-info-toggle {
+    bottom: 196px;
+    right: 10px;
+  }
+
+  .ash-app-shot.is-info-hidden .ash-app-info-toggle {
+    bottom: 10px;
+  }
+
+  .ash-app-logo-ring {
+    left: 14px;
+    width: 52px;
+    height: 52px;
+    top: -26px;
+  }
+
+  .ash-app-logo-ring svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .ash-explore {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 430px) {
+  .ash-apps-grid {
+    grid-template-columns: 1fr;
+    max-height: 260px;
+  }
+}

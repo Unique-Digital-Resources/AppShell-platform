@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Application Frontend — Document dialog styles
+   ==========================================================================
+   Modal overlay + card for the document import/export dialog. Themed via
+   the --dock-* variables; large click targets; Escape closes.
+
+   Architecture position: application/frontend (application-specific UI).
+   ========================================================================== */
+
+.doc-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, #000 55%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+  padding: 24px;
+}
+
+.doc-dialog {
+  width: min(680px, 100%);
+  max-height: min(80vh, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--dock-card, #232325);
+  border: 1px solid var(--dock-border, #333);
+  border-radius: 10px;
+  padding: 18px 20px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  font-family: var(--dock-font);
+  color: var(--dock-fg);
+}
+
+.doc-dialog-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.doc-dialog-hint {
+  font-size: 0.7rem;
+  color: var(--dock-fg-muted);
+}
+
+.doc-dialog-text {
+  flex: 1;
+  min-height: 260px;
+  resize: none;
+  background: color-mix(in srgb, #000 35%, var(--dock-bg, #1a1a1c));
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  color: var(--dock-fg);
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  padding: 12px;
+  outline: none;
+  white-space: pre;
+  overflow: auto;
+}
+.doc-dialog-text:focus {
+  border-color: var(--dock-ci, #0a84ff);
+}
+
+.doc-dialog-error {
+  min-height: 16px;
+  font-size: 0.68rem;
+  color: #ff7a7a;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.doc-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.doc-dialog-btn {
+  min-height: 34px;
+  min-width: 92px;
+  padding: 6px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--dock-border);
+  background: transparent;
+  color: var(--dock-fg);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.doc-dialog-btn:hover {
+  background: color-mix(in srgb, var(--dock-fg) 8%, transparent);
+}
+.doc-dialog-btn.primary {
+  background: var(--dock-ci, #0a84ff);
+  border-color: var(--dock-ci, #0a84ff);
+  color: #fff;
+}
+.doc-dialog-btn.primary:hover {
+  filter: brightness(1.12);
+}

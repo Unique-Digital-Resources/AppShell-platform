@@ -1,0 +1,585 @@
+/*
+ * Track Editor — styles
+ * ======================
+ * Port of the animation-track-editor component's injected stylesheet (all
+ * `.ate-*` rules). Theming is split in two:
+ *
+ *   - Structural surfaces (background, surface, border, text, muted) map to
+ *     the docking chrome tokens (`--dock-*`) so the editor always matches
+ *     its dock panel.
+ *   - Editor identity tokens — accent, keyframe, playhead, clip, danger and
+ *     ok — are FIRST-CLASS THEME TOKENS: each theme in the registry carries
+ *     its own values and applyThemeToDocument publishes them as `--ate-*`
+ *     document variables (see themes.ts; midnight fallbacks live in
+ *     docking.css `:root`).
+ *
+ * The component is mounted as live content inside docking panel bodies
+ * (`.lc-panel-body`, a flex container), so `.ate-root` fills its host:
+ * display:flex / flex-direction:column / min-height:0 / min-width:0 /
+ * height:100% — it never pushes intrinsic size into the panel (the panel's
+ * flex sizing keeps full control).
+ */
+
+.ate-root {
+  /* theme integration — structural colors flow through --dock-* */
+  --ate-bg: var(--dock-bg);
+  --ate-surface: var(--dock-bg-alt);
+  --ate-surface-2: var(--dock-bg-muted);
+  --ate-surface-3: var(--dock-bg-muted);
+  --ate-border: var(--dock-border);
+  --ate-text: var(--dock-fg);
+  --ate-muted: var(--dock-fg-muted);
+  --ate-accent-dim: color-mix(in srgb, var(--ate-accent) 12%, transparent);
+
+  /* editor identity tokens (--ate-accent / --ate-kf / --ate-playhead /
+     --ate-info / --ate-danger / --ate-ok) are set per theme by
+     applyThemeToDocument and inherited from the document root */
+  --ate-kf-selected: var(--ate-accent);
+  --ate-radius: 6px;
+
+  font-family: inherit;
+  color: var(--ate-text);
+  background: var(--ate-bg);
+  border: 1px solid var(--ate-border);
+  border-radius: var(--ate-radius);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* the editor must never push intrinsic size into its docking panel —
+     min 0 lets the panel's flex sizing (flexBasis 0 + flexGrow) shrink it */
+  min-width: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  /* positioned ancestor for the imperative remove-track verify popup
+     (.ate-confirm — absolute inset 0 must cover exactly the editor) */
+  position: relative;
+}
+.ate-root * { box-sizing: border-box; }
+
+.ate-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ate-border);
+  background: var(--ate-surface);
+  flex-wrap: wrap;
+}
+.ate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--ate-border);
+  border-radius: 4px;
+  background: var(--ate-surface-2);
+  color: var(--ate-muted);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: color .12s, border-color .12s, background .12s;
+  white-space: nowrap;
+}
+.ate-btn:hover { color: var(--ate-text); border-color: var(--ate-accent); }
+.ate-btn:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ate-accent) 40%, transparent); }
+.ate-btn svg { width: 12px; height: 12px; }
+.ate-btn.ate-active { color: var(--ate-accent); border-color: var(--ate-accent); background: var(--ate-accent-dim); }
+.ate-btn.ate-play { color: var(--ate-ok); }
+.ate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ate-btn:disabled:hover { color: var(--ate-muted); border-color: var(--ate-border); }
+.ate-sep { width: 1px; height: 20px; background: var(--ate-border); margin: 0 2px; }
+.ate-input {
+  height: 24px;
+  width: 50px;
+  padding: 0 4px;
+  border: 1px solid var(--ate-border);
+  border-radius: 4px;
+  background: var(--ate-surface-2);
+  color: var(--ate-text);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  text-align: center;
+  outline: none;
+}
+.ate-input:focus { border-color: var(--ate-accent); }
+.ate-label { font-size: 10px; color: var(--ate-muted); white-space: nowrap; }
+.ate-spacer { flex: 1 1 auto; }
+
+/* Active-ANIMATION selector (the toolbar's whole-animation cluster) —
+   narrows the numeric .ate-input defaults to a name-bearing dropdown that
+   truncates (the same shape the former per-track selector used) */
+.ate-anim-select {
+  width: auto;
+  min-width: 90px;
+  max-width: 170px;
+  flex: 0 1 auto;
+  font-size: 11px;
+  text-align: left;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.ate-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.ate-left {
+  flex: 0 0 auto;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--ate-border);
+  background: var(--ate-surface);
+  overflow: hidden;
+}
+.ate-left-header {
+  flex: 0 0 auto;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--ate-border);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ate-muted);
+}
+.ate-left-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.ate-left-scroll::-webkit-scrollbar { display: none; }
+.ate-track-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--ate-border);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background .12s;
+}
+.ate-track-label:hover { background: var(--ate-surface-2); }
+.ate-track-label.ate-hidden { opacity: 0.4; }
+/* the ACTIVE track (toolbar selector) — subtle accent treatment: a 2px left
+   inset bar + a slightly brighter name (the label column's own highlight) */
+.ate-track-label.ate-track-active { box-shadow: inset 2px 0 0 var(--ate-accent); }
+.ate-track-label.ate-track-active .ate-track-name {
+  color: color-mix(in srgb, var(--ate-text) 80%, #fff);
+}
+.ate-track-owner {
+  font-size: 9px;
+  color: var(--ate-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.ate-track-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ate-text);
+}
+.ate-track-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: none;
+  background: transparent;
+  color: var(--ate-muted);
+  cursor: pointer;
+  border-radius: 3px;
+  outline: none;
+  flex: 0 0 auto;
+  font-size: 9px;
+}
+.ate-track-btn:hover { color: var(--ate-text); background: var(--ate-surface-3); }
+.ate-track-btn.ate-on { color: var(--ate-ok); }
+.ate-track-btn.ate-lock-on { color: var(--ate-danger); }
+
+/* ── Prop GROUPS + per-property sub-rows (Blender dope-sheet / Godot
+   animation-editor model — the object-properties dock's prop-group rule:
+   a value formed by child UNIT values is a GROUP; the units are the
+   editing surface) ── */
+/* A track's label/ lane groups hold the main row + one block per prop
+   GROUP (header row + unit sub-rows, or a single unit row when the group
+   has one). The track collapse flips .ate-collapsed (display only — no
+   re-render, so the toggle is instant); a GROUP collapse flips
+   .ate-group-collapsed on its unit sub-container. */
+.ate-label-group,
+.ate-row-group {
+  display: block;
+}
+.ate-label-group.ate-collapsed > :not(.ate-track-label),
+.ate-row-group.ate-collapsed > :not(.ate-track-row) {
+  display: none;
+}
+.ate-chan-sub {
+  display: block;
+}
+.ate-chan-sub.ate-group-collapsed {
+  display: none;
+}
+.ate-track-chevron {
+  flex: 0 0 auto;
+}
+.ate-track-chevron svg {
+  width: 10px;
+  height: 10px;
+  transition: transform .12s ease;
+}
+.ate-track-chevron.ate-open svg {
+  transform: rotate(90deg);
+}
+.ate-track-chevron-space {
+  flex: 0 0 auto;
+  width: 16px;
+}
+.ate-chan-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 24px;
+  border-bottom: 1px solid var(--ate-border);
+  font-size: 10px;
+  color: var(--ate-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ate-surface-2) 60%, transparent);
+  transition: background .12s;
+}
+.ate-chan-label:hover { background: var(--ate-surface-3); }
+/* unit rows nested in a group indent one level deeper than plain sub-rows */
+.ate-chan-sub .ate-chan-label {
+  padding-left: 34px;
+}
+/* the GROUP header row — heavier than a unit row (it names the composite
+   value: Position / Fill / …); count chip after the name */
+.ate-group-label {
+  color: var(--ate-text);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: color-mix(in srgb, var(--ate-surface-3) 55%, transparent);
+}
+.ate-group-label .ate-track-chevron {
+  width: 14px;
+  height: 14px;
+}
+.ate-group-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ate-group-count {
+  flex: 0 0 auto;
+  min-width: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: var(--ate-surface-3);
+  color: var(--ate-muted);
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+}
+.ate-chan-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ate-kf-chan-color, var(--ate-muted));
+}
+.ate-chan-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ate-chan-row {
+  position: relative;
+  border-bottom: 1px solid var(--ate-border);
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ate-kf-chan-color, var(--ate-muted)) 7%, transparent) 0 30px, transparent 30px),
+    color-mix(in srgb, var(--ate-surface-2) 45%, transparent);
+}
+.ate-chan-row.ate-hidden { opacity: 0.3; }
+/* the GROUP's merged summary lane: no single channel tint — its keyframes
+   carry their own channel colors; a subtle layered background instead */
+.ate-group-row {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ate-text) 6%, transparent) 0 30px, transparent 30px),
+    color-mix(in srgb, var(--ate-surface-3) 45%, transparent);
+}
+
+.ate-right {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.ate-ruler {
+  flex: 0 0 auto;
+  height: 32px;
+  position: relative;
+  background: var(--ate-surface-2);
+  border-bottom: 1px solid var(--ate-border);
+  cursor: pointer;
+  overflow: hidden;
+}
+.ate-ruler canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ate-right-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  /* scrollbar: native scrollbars are hidden app-wide (.osb-scope) and
+     replaced by the shell's auto-hiding overlay thumbs */
+}
+
+.ate-track-area {
+  position: relative;
+  width: 100%;
+}
+.ate-track-row {
+  position: relative;
+  border-bottom: 1px solid var(--ate-border);
+  overflow: hidden;
+}
+.ate-track-row.ate-hidden { opacity: 0.3; }
+.ate-grid-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ate-border);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.ate-keyframe {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--ate-kf);
+  border: 1px solid rgba(0,0,0,0.4);
+  cursor: grab;
+  z-index: 2;
+  transition: background .1s;
+}
+.ate-keyframe:hover { background: var(--ate-accent); }
+.ate-keyframe.ate-selected { background: var(--ate-kf-selected); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ate-accent) 40%, transparent); }
+.ate-keyframe.ate-dragging { cursor: grabbing; z-index: 10; }
+.ate-keyframe.ate-locked { cursor: not-allowed; opacity: 0.5; }
+/* Channeled keyframes (a track per object; keyframes per value property):
+   the channel's deterministic tint colors the diamond, with a subtle ring
+   so adjacent channels stay readable on one lane. */
+.ate-keyframe.ate-kf-chan {
+  background: var(--ate-kf-chan-color, var(--ate-kf));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ate-kf-chan-color, var(--ate-kf)) 55%, transparent);
+}
+.ate-keyframe.ate-kf-chan.ate-selected {
+  background: var(--ate-kf-chan-color, var(--ate-kf-selected));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ate-accent) 40%, transparent);
+}
+/* App-templated keyframe glyphs (the SHAPE-DESIGN template replaced the
+   default diamond): the marker becomes a transparent centered box — the
+   template's SVG (currentColor) inherits the channel tint set on the
+   element; hover goes accent; selection keeps the accent ring. */
+.ate-keyframe.ate-kf-templated {
+  background: transparent;
+  border-color: transparent;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ate-keyframe.ate-kf-templated:hover {
+  background: transparent;
+  color: var(--ate-accent);
+}
+.ate-keyframe.ate-kf-templated.ate-kf-chan {
+  background: transparent;
+  box-shadow: none;
+}
+.ate-keyframe.ate-kf-templated svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+.ate-keyframe.ate-kf-templated.ate-selected {
+  background: transparent;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ate-accent) 40%, transparent);
+}
+
+.ate-clip {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ate-info) 30%, var(--ate-surface-3));
+  border: 1px solid var(--ate-info);
+  cursor: grab;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ate-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+  transition: border-color .1s, box-shadow .1s;
+}
+.ate-clip:hover { border-color: var(--ate-accent); }
+.ate-clip.ate-selected { border-color: var(--ate-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ate-accent) 40%, transparent); }
+.ate-clip.ate-dragging { cursor: grabbing; z-index: 10; }
+.ate-clip.ate-locked { cursor: not-allowed; opacity: 0.5; }
+/* app-templated clip content (e.g. the audio waveform): the content layer
+   fills the clip body; the component keeps positioning + selection */
+.ate-clip.ate-clip-templated {
+  padding: 0;
+  display: block;
+}
+.ate-clip-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 3;
+}
+.ate-clip-resize-left { left: 0; }
+.ate-clip-resize-right { right: 0; }
+.ate-clip-resize:hover { background: var(--ate-accent); }
+
+.ate-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ate-playhead);
+  z-index: 20;
+  pointer-events: none;
+}
+.ate-playhead-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 18px;
+  min-width: 40px;
+  padding: 0 4px;
+  background: var(--ate-playhead);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.ate-playhead-overlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ate-playhead);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.ate-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 80px;
+  color: var(--ate-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* ── Remove-track VERIFY POPUP (imperative modal inside .ate-root — see
+   openRemoveTrackConfirm; mounted/removed directly, never re-rendered) ── */
+.ate-confirm {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100; /* above the lanes (2–10) and the playhead (20) */
+}
+.ate-confirm-box {
+  background: var(--dock-card, #13131c);
+  border: 1px solid var(--ate-border, #262633);
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 280px;
+  max-width: 360px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  animation: ate-confirm-in 120ms ease;
+}
+.ate-confirm-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ate-text);
+  margin-bottom: 6px;
+}
+.ate-confirm-msg {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ate-muted);
+  margin-bottom: 14px;
+}
+.ate-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* filled danger button — the double class keeps it ahead of .ate-btn:hover */
+.ate-btn.ate-confirm-danger {
+  background: var(--ate-danger);
+  border-color: var(--ate-danger);
+  color: #16090a;
+}
+.ate-btn.ate-confirm-danger:hover {
+  background: var(--ate-danger);
+  border-color: var(--ate-danger);
+  color: #16090a;
+  filter: brightness(1.1);
+}
+@keyframes ate-confirm-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ate-keyframe, .ate-clip { transition: none; }
+  .ate-confirm-box { animation: none; }
+}

@@ -1,0 +1,1509 @@
+/*
+ * AppShell — website home page styles.
+ *
+ * Vanilla CSS, fully scoped under `.ash-*` classes so it can coexist with the
+ * application styles. The only global rule is the `:root` fallback block for
+ * the shared `--dock-*` theme variables; the application re-applies these at
+ * runtime, so the website and the app share one theming system.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Shared theme variables (midnight fallbacks)                        */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --dock-bg: #0a0a0f;
+  --dock-bg-alt: #11111a;
+  --dock-bg-muted: #1a1a24;
+  --dock-fg: #e6e6ef;
+  --dock-fg-muted: #8a8a99;
+  --dock-border: #262633;
+  --dock-card: #13131c;
+  --dock-ci: #00ffa3;
+  --dock-ct: #6496ff;
+  --dock-ce: #ffaa40;
+  --dock-radius: 8px;
+  --dock-font: ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page shell                                                          */
+/* ------------------------------------------------------------------ */
+
+/* The page's OWN scrolling viewport (created by targets/web/bootstrap
+ * before mounting the page): the document never scrolls, and the
+ * auto-hide overlay-scrollbar system (installed on the host) renders the
+ * thumb — no native browser scrollbar is ever shown. */
+.ash-viewport {
+  height: 100vh;
+  height: 100dvh; /* mobile-safe dynamic viewport */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+.ash-page,
+.ash-page *,
+.ash-page *::before,
+.ash-page *::after {
+  box-sizing: border-box;
+}
+
+.ash-page {
+  --ash-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  min-height: 100%; /* of the scrolling viewport — footer rides the bottom on short pages */
+  display: flex;
+  flex-direction: column;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font-family: var(--dock-font);
+  font-size: 16px;
+  line-height: 1.6;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ash-page ::selection {
+  background: color-mix(in srgb, var(--dock-ci) 26%, transparent);
+}
+
+.ash-container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.ash-page a {
+  color: inherit;
+}
+
+.ash-page a:focus-visible {
+  outline: 2px solid var(--dock-ct);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header                                                              */
+/* ------------------------------------------------------------------ */
+
+.ash-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(10, 10, 15, 0.84); /* fallback for color-mix */
+  background: color-mix(in srgb, var(--dock-bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--dock-border);
+}
+
+.ash-header-inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-height: 56px;
+  padding-block: 6px;
+}
+
+.ash-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  border-radius: 6px;
+}
+
+.ash-brand svg {
+  display: block;
+}
+
+.ash-logo-tile--a {
+  fill: var(--dock-ci);
+}
+
+.ash-logo-tile--d {
+  fill: var(--dock-ct);
+}
+
+.ash-logo-tile--b,
+.ash-logo-tile--c {
+  fill: color-mix(in srgb, var(--dock-fg) 32%, transparent);
+}
+
+.ash-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-left: auto;
+}
+
+.ash-nav a {
+  padding: 6px 2px;
+  color: var(--dock-fg-muted);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: 4px;
+  transition: color 140ms ease;
+}
+
+.ash-nav a:hover {
+  color: var(--dock-fg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+
+.ash-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 88px 0 48px;
+}
+
+.ash-hero::before {
+  content: "";
+  position: absolute;
+  inset: -160px 0 auto 0;
+  height: 480px;
+  pointer-events: none;
+  background: radial-gradient(
+    640px 320px at 50% 0%,
+    color-mix(in srgb, var(--dock-ci) 9%, transparent),
+    transparent 70%
+  );
+}
+
+.ash-hero .ash-container {
+  position: relative;
+  text-align: center;
+}
+
+.ash-hero h1 {
+  margin: 0 0 18px;
+  font-size: clamp(2.1rem, 5.2vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.ash-hero-accent {
+  background: linear-gradient(92deg, var(--dock-ci), var(--dock-ct));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--dock-ci);
+}
+
+.ash-hero-sub {
+  max-width: 700px;
+  margin: 0 auto 26px;
+  color: var(--dock-fg-muted);
+  font-size: clamp(0.98rem, 1.6vw, 1.1rem);
+  line-height: 1.65;
+}
+
+.ash-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ash-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: var(--dock-card);
+  color: var(--dock-fg-muted);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+}
+
+.ash-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dock-fg-muted);
+}
+
+.ash-badge--ci .ash-badge-dot {
+  background: var(--dock-ci);
+}
+
+.ash-badge--ct .ash-badge-dot {
+  background: var(--dock-ct);
+}
+
+.ash-badge--ce .ash-badge-dot {
+  background: var(--dock-ce);
+}
+
+/* ------------------------------------------------------------------ */
+/* The application card                                                */
+/* ------------------------------------------------------------------ */
+
+.ash-appcard-zone {
+  padding: 4px 0 24px;
+}
+
+/* one card per hosted application — two-up on wide screens (each card then
+   stacks its mockup above its copy), full-width side-by-side below */
+.ash-appcards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 980px) {
+  .ash-appcards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ash-appcards .ash-appcard {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .ash-appcards .ash-mock {
+    min-height: 240px;
+  }
+
+  .ash-appcards .ash-appcard-body {
+    padding-top: 0;
+  }
+}
+
+.ash-appcard {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 28px;
+  align-items: stretch;
+  width: 100%;
+  padding: 20px;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 4px);
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.ash-appcard::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dock-ci), transparent);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.ash-appcard:hover,
+.ash-appcard:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--dock-ci) 55%, var(--dock-border));
+  box-shadow:
+    0 18px 48px -20px rgba(0, 255, 163, 0.26),
+    0 6px 20px -10px rgba(0, 0, 0, 0.55);
+  box-shadow:
+    0 18px 48px -20px color-mix(in srgb, var(--dock-ci) 30%, transparent),
+    0 6px 20px -10px rgba(0, 0, 0, 0.55);
+}
+
+.ash-appcard:hover::after,
+.ash-appcard:focus-visible::after {
+  opacity: 0.65;
+}
+
+.ash-appcard:focus-visible {
+  outline: 2px solid var(--dock-ci);
+  outline-offset: 4px;
+}
+
+.ash-appcard-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 4px;
+}
+
+.ash-appcard-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.ash-appcard-desc {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.ash-appcard-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--dock-ci);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ash-arrow {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+
+.ash-appcard:hover .ash-arrow,
+.ash-appcard:focus-visible .ash-arrow {
+  transform: translateX(5px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Pure-CSS docking mockup                                             */
+/* ------------------------------------------------------------------ */
+
+.ash-mock {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 2px);
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* Fake menu bar */
+
+.ash-mock-menubar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 22px;
+  padding: 0 10px;
+  background: var(--dock-bg-alt);
+  border-bottom: 1px solid var(--dock-border);
+}
+
+.ash-mock-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.ash-mock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.ash-mock-dot--ce {
+  background: var(--dock-ce);
+}
+
+.ash-mock-dot--ct {
+  background: var(--dock-ct);
+}
+
+.ash-mock-dot--ci {
+  background: var(--dock-ci);
+}
+
+.ash-mock-menu {
+  display: flex;
+  gap: 8px;
+}
+
+.ash-mock-menuitem {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-fg) 18%, transparent);
+}
+
+.ash-mock-menuitem:nth-child(1) {
+  width: 28px;
+}
+
+.ash-mock-menuitem:nth-child(2) {
+  width: 44px;
+}
+
+.ash-mock-menuitem:nth-child(3) {
+  width: 20px;
+}
+
+/* Fake tab strip */
+
+.ash-mock-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  flex: none;
+  height: 26px;
+  padding: 4px 8px 0;
+  background: var(--dock-bg-alt);
+  border-bottom: 1px solid var(--dock-border);
+}
+
+.ash-mock-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+}
+
+.ash-mock-tab::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-fg) 22%, transparent);
+}
+
+.ash-mock-tab::after {
+  content: "";
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-fg) 20%, transparent);
+}
+
+.ash-mock-tab--active {
+  background: var(--dock-bg);
+  border-color: var(--dock-border);
+  border-bottom: 1px solid var(--dock-bg);
+  margin-bottom: -1px;
+}
+
+.ash-mock-tab--active::before {
+  background: var(--dock-ci);
+}
+
+.ash-mock-tab-add {
+  position: relative;
+  align-self: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 4px;
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  border-radius: 4px;
+}
+
+.ash-mock-tab-add::before,
+.ash-mock-tab-add::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 1px;
+  background: var(--dock-fg-muted);
+}
+
+.ash-mock-tab-add::before {
+  width: 7px;
+  height: 1px;
+}
+
+.ash-mock-tab-add::after {
+  width: 1px;
+  height: 7px;
+}
+
+/* Dock panel grid */
+
+.ash-mock-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: 1.15fr 1fr;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px;
+}
+
+.ash-mock-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ash-mock-panel--tree {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.ash-mock-panel--chart {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ash-mock-panel--table {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+.ash-mock-panel--notes {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.ash-mock-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--dock-border);
+}
+
+.ash-mock-panel-head::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dock-fg) 30%, transparent);
+}
+
+.ash-mock-label {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted);
+  white-space: nowrap;
+}
+
+.ash-mock-panel-body {
+  flex: 1;
+  min-height: 0;
+  padding: 6px;
+}
+
+/* Tree panel */
+
+.ash-mock-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.ash-mock-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ash-mock-tree-row::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--dock-fg) 32%, transparent);
+}
+
+.ash-mock-tree-row::after {
+  content: "";
+  height: 4px;
+  width: 74%;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-fg) 15%, transparent);
+}
+
+.ash-mock-tree-row--l2 {
+  margin-left: 9px;
+}
+
+.ash-mock-tree-row--l2::after {
+  width: 60%;
+}
+
+.ash-mock-tree-row--l3 {
+  margin-left: 18px;
+}
+
+.ash-mock-tree-row--l3::after {
+  width: 46%;
+}
+
+.ash-mock-tree-row--active::before {
+  background: var(--dock-ci);
+}
+
+.ash-mock-tree-row--active::after {
+  width: 68%;
+  background: color-mix(in srgb, var(--dock-ci) 38%, transparent);
+}
+
+/* Chart panel */
+
+.ash-mock-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 100%;
+}
+
+.ash-mock-bar {
+  flex: 1;
+  min-height: 10%;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(
+    180deg,
+    var(--dock-ci),
+    color-mix(in srgb, var(--dock-ci) 22%, transparent)
+  );
+  opacity: 0.72;
+  transition: opacity 160ms ease;
+}
+
+.ash-appcard:hover .ash-mock-bar,
+.ash-appcard:focus-visible .ash-mock-bar {
+  opacity: 1;
+}
+
+.ash-mock-bar:nth-child(1) { height: 36%; }
+.ash-mock-bar:nth-child(2) { height: 58%; }
+.ash-mock-bar:nth-child(3) { height: 44%; }
+.ash-mock-bar:nth-child(4) { height: 76%; }
+.ash-mock-bar:nth-child(5) { height: 52%; }
+.ash-mock-bar:nth-child(6) { height: 90%; }
+.ash-mock-bar:nth-child(7) { height: 64%; }
+.ash-mock-bar:nth-child(8) { height: 72%; }
+
+/* Table panel */
+
+.ash-mock-table {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 100%;
+}
+
+.ash-mock-table-head {
+  flex: none;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-ct) 38%, transparent);
+}
+
+.ash-mock-rows {
+  flex: 1;
+  min-height: 0;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dock-fg) 9%, transparent) 0 8px,
+    transparent 8px 17px
+  );
+}
+
+/* Notes panel */
+
+.ash-mock-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.ash-mock-line {
+  height: 5px;
+  border-radius: 2.5px;
+  background: color-mix(in srgb, var(--dock-fg) 14%, transparent);
+}
+
+.ash-mock-line:nth-child(1) { width: 92%; }
+.ash-mock-line:nth-child(2) { width: 70%; }
+.ash-mock-line:nth-child(3) { width: 82%; }
+.ash-mock-line:nth-child(4) {
+  width: 54%;
+  background: color-mix(in srgb, var(--dock-ce) 45%, transparent);
+}
+
+/* Fake status bar */
+
+.ash-mock-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 18px;
+  padding: 0 10px;
+  background: var(--dock-bg-alt);
+  border-top: 1px solid var(--dock-border);
+}
+
+.ash-mock-seg {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-fg) 16%, transparent);
+}
+
+.ash-mock-seg--ci {
+  background: color-mix(in srgb, var(--dock-ci) 55%, transparent);
+}
+
+.ash-mock-seg:nth-child(1) { width: 56px; }
+.ash-mock-seg:nth-child(2) { width: 34px; }
+.ash-mock-seg:nth-child(3) {
+  width: 42px;
+  margin-left: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Team-tasks mockup (kanban columns + gantt strip, pure CSS)          */
+/* ------------------------------------------------------------------ */
+
+/* three kanban columns of abstract task cards */
+.ash-kanban-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+  padding: 8px;
+}
+
+.ash-kanban-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ash-kanban-colbody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+}
+
+/* one task card: avatar + two lines + a role chip */
+.ash-kanban-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--dock-fg) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dock-fg) 8%, transparent);
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.ash-appcard:hover .ash-kanban-card,
+.ash-appcard:focus-visible .ash-kanban-card {
+  border-color: color-mix(in srgb, var(--dock-ci) 30%, transparent);
+}
+
+.ash-kanban-avatar {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.ash-kanban-avatar--ci { background: var(--dock-ci); }
+.ash-kanban-avatar--ct { background: var(--dock-ct); }
+.ash-kanban-avatar--ce { background: var(--dock-ce); }
+
+.ash-kanban-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ash-kanban-line {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-fg) 20%, transparent);
+}
+
+.ash-kanban-line--sub {
+  width: 46% !important;
+  background: color-mix(in srgb, var(--dock-fg) 12%, transparent);
+}
+
+/* role badges (the TeamTask template's badge component) */
+.ash-kanban-chip {
+  flex: none;
+  padding: 2px 5px;
+  border-radius: 999px;
+  font-size: 7.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dock-bg);
+}
+
+.ash-kanban-chip--ci { background: var(--dock-ci); }
+.ash-kanban-chip--ct { background: var(--dock-ct); }
+.ash-kanban-chip--ce { background: var(--dock-ce); }
+
+/* gantt strip: task bars across a time axis (order + period in phases) */
+.ash-gantt {
+  flex: none;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  height: 46px;
+  margin: 0 8px 8px;
+  padding: 6px;
+  border-radius: 6px;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  position: relative;
+}
+
+.ash-gantt-bar {
+  height: 5px;
+  border-radius: 2.5px;
+  align-self: center;
+  opacity: 0.72;
+  transition: opacity 160ms ease;
+}
+
+.ash-appcard:hover .ash-gantt-bar,
+.ash-appcard:focus-visible .ash-gantt-bar {
+  opacity: 1;
+}
+
+.ash-gantt-bar--a {
+  width: 46%;
+  background: var(--dock-ct);
+}
+
+.ash-gantt-bar--b {
+  width: 58%;
+  margin-left: 30%;
+  background: var(--dock-ci);
+}
+
+.ash-gantt-bar--c {
+  width: 34%;
+  margin-left: 62%;
+  background: var(--dock-ce);
+}
+
+/* the "today" marker across the gantt */
+.ash-gantt-today {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 48%;
+  width: 1.5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--dock-fg) 34%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sections (shared)                                                   */
+/* ------------------------------------------------------------------ */
+
+.ash-section {
+  padding: 64px 0;
+  scroll-margin-top: 80px;
+}
+
+.ash-section--rule {
+  border-top: 1px solid var(--dock-border);
+}
+
+.ash-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.ash-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted);
+}
+
+.ash-kicker::before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--dock-ci);
+}
+
+.ash-section[data-tone="ct"] .ash-kicker::before {
+  background: var(--dock-ct);
+}
+
+.ash-section[data-tone="ce"] .ash-kicker::before {
+  background: var(--dock-ce);
+}
+
+.ash-section[data-tone="fg"] .ash-kicker::before {
+  background: var(--dock-fg-muted);
+}
+
+.ash-section h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.ash-section-lead {
+  margin: 0;
+  max-width: 660px;
+  color: var(--dock-fg-muted);
+  font-size: 14.5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Architecture — five-layer stack                                     */
+/* ------------------------------------------------------------------ */
+
+.ash-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ash-layer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  padding: 14px 18px;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  transition: border-color 140ms ease;
+}
+
+.ash-layer:hover {
+  border-color: color-mix(in srgb, var(--dock-fg) 24%, var(--dock-border));
+}
+
+.ash-layer-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ash-layer-parts {
+  color: var(--dock-fg-muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.ash-layer--core {
+  border-color: color-mix(in srgb, var(--dock-ci) 45%, var(--dock-border));
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--dock-ci) 5%, var(--dock-card)),
+    var(--dock-card)
+  );
+  box-shadow: 0 10px 32px -18px color-mix(in srgb, var(--dock-ci) 40%, transparent);
+}
+
+.ash-layer--core:hover {
+  border-color: color-mix(in srgb, var(--dock-ci) 72%, var(--dock-border));
+}
+
+.ash-layer--core .ash-layer-name {
+  color: var(--dock-ci);
+}
+
+.ash-layer-tag {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--dock-ci) 38%, transparent);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--dock-ci) 82%, var(--dock-fg));
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ash-stack-note {
+  margin: 16px 0 0;
+  color: var(--dock-fg-muted);
+  font-size: 12.5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Packages — reusable foundations                                     */
+/* ------------------------------------------------------------------ */
+
+.ash-packages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ash-pkg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px 20px;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  overflow: hidden;
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+
+.ash-pkg::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ash-accent, var(--dock-ci));
+}
+
+.ash-pkg--ci { --ash-accent: var(--dock-ci); }
+.ash-pkg--ct { --ash-accent: var(--dock-ct); }
+.ash-pkg--ce { --ash-accent: var(--dock-ce); }
+
+.ash-pkg:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--ash-accent, var(--dock-ci)) 45%, var(--dock-border));
+}
+
+.ash-pkg h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.ash-pkg-desc {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.ash-pkg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ash-pkg-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dock-fg-muted);
+  font-size: 13px;
+}
+
+.ash-pkg-list li::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ash-accent, var(--dock-ci));
+  opacity: 0.9;
+}
+
+/* ------------------------------------------------------------------ */
+/* Properties — why this architecture                                  */
+/* ------------------------------------------------------------------ */
+
+.ash-props {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ash-prop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px;
+  background: var(--dock-card);
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  transition: border-color 140ms ease;
+}
+
+.ash-prop:hover {
+  border-color: color-mix(in srgb, var(--dock-fg) 24%, var(--dock-border));
+}
+
+.ash-prop--ci { --ash-accent: var(--dock-ci); }
+.ash-prop--ct { --ash-accent: var(--dock-ct); }
+.ash-prop--ce { --ash-accent: var(--dock-ce); }
+.ash-prop--fg { --ash-accent: var(--dock-fg); }
+
+.ash-prop-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--ash-accent, var(--dock-ci));
+  background: color-mix(in srgb, var(--ash-accent, var(--dock-ci)) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ash-accent, var(--dock-ci)) 30%, transparent);
+}
+
+.ash-prop-icon svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+.ash-prop h3 {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.ash-prop p {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------ */
+/* Docs                                                                */
+/* ------------------------------------------------------------------ */
+
+.ash-docs {
+  margin: 0;
+}
+
+.ash-doc {
+  display: grid;
+  grid-template-columns: minmax(280px, 430px) 1fr;
+  align-items: start;
+  gap: 6px 32px;
+  padding: 14px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--dock-border) 70%, transparent);
+}
+
+.ash-doc:last-child {
+  border-bottom: none;
+}
+
+.ash-doc dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ash-doc-path {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--ash-mono);
+  font-size: 11px;
+  color: var(--dock-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.ash-doc dd {
+  margin: 0;
+  color: var(--dock-fg-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------ */
+/* Source archive download                                             */
+/* ------------------------------------------------------------------ */
+
+.ash-download {
+  display: grid;
+  grid-template-columns: minmax(280px, 430px) 1fr;
+  align-items: center;
+  gap: 6px 32px;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--dock-ci) 30%, transparent);
+  border-radius: var(--dock-radius);
+  background: color-mix(in srgb, var(--dock-ci) 6%, transparent);
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.ash-download:hover {
+  border-color: color-mix(in srgb, var(--dock-ci) 55%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 10%, transparent);
+  transform: translateY(-1px);
+}
+
+.ash-download:active {
+  transform: translateY(0);
+}
+
+.ash-download-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ash-download-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--dock-ci) 40%, transparent);
+  background: color-mix(in srgb, var(--dock-ci) 12%, transparent);
+  color: var(--dock-ci);
+}
+
+.ash-download-icon svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+
+.ash-download-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ash-download-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ash-download-meta {
+  font-family: var(--ash-mono);
+  font-size: 11px;
+  color: var(--dock-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.ash-download-note {
+  color: var(--dock-fg-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+/* ------------------------------------------------------------------ */
+
+.ash-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--dock-border);
+  background: color-mix(in srgb, var(--dock-bg-alt) 55%, var(--dock-bg));
+}
+
+.ash-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  padding-block: 24px;
+}
+
+.ash-footer-left {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dock-fg-muted);
+}
+
+.ash-footer-left strong {
+  color: var(--dock-fg);
+  font-weight: 600;
+}
+
+.ash-footer-right {
+  margin: 0;
+  font-family: var(--ash-mono);
+  font-size: 12px;
+  color: var(--dock-fg-muted);
+  opacity: 0.85;
+}
+
+.ash-footer-download {
+  color: var(--dock-ci);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--dock-ci) 35%, transparent);
+}
+
+.ash-footer-download:hover {
+  border-bottom-color: var(--dock-ci);
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 920px) {
+  .ash-appcard {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .ash-mock {
+    min-height: 250px;
+  }
+
+  .ash-packages {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .ash-container {
+    padding: 0 20px;
+  }
+
+  .ash-hero {
+    padding: 64px 0 40px;
+  }
+
+  .ash-section {
+    padding: 48px 0;
+  }
+
+  .ash-props {
+    grid-template-columns: 1fr;
+  }
+
+  .ash-layer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .ash-layer-parts {
+    text-align: left;
+  }
+
+  .ash-doc {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .ash-download {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .ash-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .ash-header-inner {
+    gap: 8px 12px;
+  }
+
+  .ash-nav {
+    gap: 4px 14px;
+  }
+
+  .ash-nav a {
+    font-size: 12.5px;
+  }
+
+  .ash-badge {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  .ash-appcard {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .ash-brand-name {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion                                                      */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .ash-page,
+  .ash-page *,
+  .ash-page *::before,
+  .ash-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

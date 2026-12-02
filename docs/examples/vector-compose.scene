@@ -1,0 +1,33 @@
+/* vector · compose — create shapes and set board settings; only the
+   modified values are declared (defaults fill the rest). */
+
+scene "vector-board" {
+
+  /* board settings — only what changes */
+  board {
+    grid-mode: lines;
+    grid-size: 24;
+  }
+
+  shape hero {
+    type: rect;
+    at: 320 240;
+    size: 220 140;
+    fill: #66AAFF;
+  }
+
+  shape accent {
+    type: circle;
+    at: 470 320;
+    size: 90 90;
+    fill: #D9FF66;
+  }
+
+  shape marker {
+    type: triangle;
+    at: 180 360;
+    size: 70 70;
+    rotation: 15;
+    fill: #FF8866;
+  }
+}

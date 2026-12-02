@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Application Frontend — Audio lane content (app-side template styles)
+   ==========================================================================
+   Styling for the app-injected AUDIO clip content inside the reusable track
+   editor (the waveform canvas + name/volume badge). Structural clip styling
+   lives in the shared track-editor.css; only the specialized content is
+   styled here, themed through the track editor's --ate-* variables.
+
+   Architecture position: application/frontend (app-specific presentation).
+   ========================================================================== */
+
+.ate-clip .al-content {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  pointer-events: none; /* the clip element handles interaction */
+}
+
+.ate-clip .al-wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ate-clip .al-badge {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ate-text, #e8e8ee);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  pointer-events: none;
+  /* subtle backdrop so the name/percentage stays legible over the waveform */
+  background: color-mix(in srgb, var(--ate-surface, #1e1e24) 55%, transparent);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+
+/* Per-property ANIMATE actions (record volume/pitch keyframes at the
+   playhead) — the only interactive part of the clip content, so they
+   re-enable pointer events inside the otherwise pass-through content. */
+.ate-clip .al-actions {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+  pointer-events: auto;
+}
+
+.ate-clip .al-anim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 14px;
+  border: none;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ate-surface-2, #28282E) 82%, transparent);
+  color: var(--ate-muted, #888894);
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  transition: color .12s, background .12s;
+}
+
+.ate-clip .al-anim-btn:hover {
+  color: var(--ate-accent, #7DB8E8);
+  background: var(--ate-surface-3, #32323A);
+}
+
+.ate-clip .al-anim-btn:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ate-accent, #7DB8E8) 40%, transparent);
+}
+
+.ate-clip .al-anim-btn svg {
+  width: 9px;
+  height: 9px;
+}
+
+/* Record button on per-property sub-row labels (track-template). */
+.ate-chan-label .tk-record {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 16px;
+  color: var(--ate-text);
+}
+
+.ate-chan-label .tk-record svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ate-chan-label .tk-record:hover {
+  color: var(--ate-accent);
+}
+
+.ate-clip.al-muted .al-content {
+  opacity: 0.35;
+  filter: saturate(0.4);
+}

@@ -1,0 +1,10 @@
+/* vector · edit — a second script against the same state: untouched
+   shapes stay untouched (CSS-like: only what you write changes). */
+
+scene "vector-board" {
+  shape hero {
+    fill: #223344;      /* just the fill */
+    rotation: -8;
+  }
+  remove shape marker;
+}

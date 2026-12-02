@@ -1,0 +1,43 @@
+/* builder · dock-app — describe a docked application as a graph: nodes are
+   builder kinds, payload keys are plain properties, links connect
+   'nodeId.socketId' endpoints. */
+
+scene "application-graph" {
+
+  node app-tabs {
+    type: layout.tabs-parent;
+    at: 80 120;
+  }
+
+  node main-dock {
+    type: layout.dock;
+    at: 420 100;
+    contentType: board;
+  }
+
+  node board-component {
+    type: component.board;
+    at: 420 300;
+  }
+
+  node flow-css {
+    type: css.flow-row;
+    at: 760 120;
+    gap: 12;
+  }
+
+  link {
+    from: main-dock.dock;
+    to: app-tabs.child-1;
+  }
+
+  link {
+    from: flow-css.css;
+    to: main-dock.css-layout;
+  }
+
+  link {
+    from: board-component.component;
+    to: main-dock.content;
+  }
+}

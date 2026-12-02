@@ -1,0 +1,470 @@
+/*
+ * Reusable UI (vanilla) — Controls stylesheet (`.ctl-*`)
+ * ======================================================
+ * The seven CONTROL ATOMS' styles: the value slider, the ranged slider,
+ * the spinner input, the drop selection list, the list box, the progress
+ * bar and the progress ring. Every color, spacing and radius flows through
+ * the `--dock-*` theme variables — including the PADDING, MARGIN/GAP and
+ * RADIUS tokens, which these controls consume as their real geometry (the
+ * theme's spacing design reshapes the controls themselves, not only the
+ * page chrome). The hex literals below are only the midnight fallbacks for
+ * a page that never loaded docking.css.
+ */
+
+.ctl-slider,
+.ctl-slider *,
+.ctl-spinner,
+.ctl-spinner *,
+.ctl-select,
+.ctl-select *,
+.ctl-listbox,
+.ctl-listbox *,
+.ctl-progress,
+.ctl-progress *,
+.ctl-ring,
+.ctl-ring * {
+  box-sizing: border-box;
+}
+
+/* ─── Slider (single + ranged) ─────────────────────────────────────────────── */
+
+/* The slider root: the interaction surface (padding leaves head-room for the
+ * thumb's hover ring). */
+.ctl-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: calc(var(--dock-gap, 8px) * 2.75);
+  padding: 0 calc(var(--dock-gap, 8px) * 0.5);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+/* The neutral track: NO colored body — a themed surface with the theme's
+ * radius (capped so thin tracks stay pill-shaped). */
+.ctl-slider-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: calc(var(--dock-gap, 8px) * 1.5);
+  min-width: 0;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: min(var(--dock-radius, 8px), 999px);
+  background: var(--dock-bg-muted, #1a1a24);
+  overflow: hidden;
+}
+
+/* The faint fill from the low end to the thumb (progress legibility at a
+ * glance — deliberately near-invisible compared to the color ranges). */
+.ctl-slider-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: color-mix(in srgb, var(--dock-fg-muted, #8a8a99) 22%, transparent);
+  transition: width var(--dock-anim, 120ms) linear;
+}
+
+/* The ranged slider's INTERVAL band between the two thumbs (accent-tinted). */
+.ctl-slider-interval {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: color-mix(in srgb, var(--dock-ct, #6496ff) 28%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--dock-ct, #6496ff) 55%, transparent);
+}
+
+/* The step-marker grid (lines mode = ticks; dots mode = center-line dots;
+ * the CENTER marker of each grid is emphasized). */
+.ctl-slider-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ctl-slider-markers[data-mode="lines"] .ctl-slider-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: color-mix(in srgb, var(--dock-fg-muted, #8a8a99) 38%, transparent);
+}
+.ctl-slider-markers[data-mode="lines"] .ctl-slider-marker[data-center="true"] {
+  width: 2px;
+  margin-left: -1px;
+  background: color-mix(in srgb, var(--dock-fg-muted, #8a8a99) 66%, transparent);
+}
+.ctl-slider-markers[data-mode="dots"] .ctl-slider-marker {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dock-fg-muted, #8a8a99) 55%, transparent);
+}
+.ctl-slider-markers[data-mode="dots"] .ctl-slider-marker[data-center="true"] {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  background: color-mix(in srgb, var(--dock-fg-muted, #8a8a99) 80%, transparent);
+}
+
+/* The circular thumb: a themed knob (card surface, border, hover ring of
+ * the tab accent). Sits ON the track (translate centers it on its value). */
+.ctl-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: calc(var(--dock-gap, 8px) * 2);
+  height: calc(var(--dock-gap, 8px) * 2);
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: 50%;
+  background: var(--dock-card, #13131c);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: grab;
+  z-index: 2;
+}
+.ctl-slider-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  background: var(--dock-fg-muted, #8a8a99);
+  transition: background var(--dock-anim, 120ms) ease;
+}
+.ctl-slider:hover .ctl-slider-thumb::after,
+.ctl-slider-thumb:focus-visible::after {
+  background: var(--dock-ct, #6496ff);
+}
+.ctl-slider-thumb:focus-visible {
+  outline: 1px solid var(--dock-ct, #6496ff);
+  outline-offset: 2px;
+}
+.ctl-slider-thumb--low::after {
+  background: var(--dock-fg-muted, #8a8a99);
+}
+.ctl-slider-thumb--high::after {
+  background: var(--dock-fg-muted, #8a8a99);
+}
+.ctl-slider--ranged .ctl-slider-thumb--low::after,
+.ctl-slider--ranged .ctl-slider-thumb--high::after {
+  background: var(--dock-ct, #6496ff);
+}
+
+/* ─── Spinner input ────────────────────────────────────────────────────────── */
+
+.ctl-spinner {
+  display: inline-flex;
+  align-items: stretch;
+  width: var(--ctl-spinner-width, 74px);
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: min(var(--dock-radius, 8px), 6px);
+  background: var(--dock-bg-muted, #1a1a24);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ctl-spinner-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--dock-fg, #e6e6ef);
+  font-family: var(--dock-font, system-ui, sans-serif);
+  font-size: 11.5px;
+  text-align: right;
+  padding-inline: calc(var(--dock-gap, 8px) * 0.6);
+  outline: none;
+}
+.ctl-spinner-field::placeholder {
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+/* The twin tick buttons (a divided column on the value's side; hold to spin). */
+.ctl-spinner-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--dock-gap, 8px) * 2);
+  border: none;
+  border-left: 1px solid var(--dock-border, #262633);
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 7px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--dock-anim, 120ms) ease, color var(--dock-anim, 120ms) ease;
+}
+.ctl-spinner-btn--up {
+  border-bottom: 1px solid var(--dock-border, #262633);
+}
+.ctl-spinner:hover .ctl-spinner-btn {
+  color: var(--dock-fg, #e6e6ef);
+}
+.ctl-spinner-btn:hover {
+  background: color-mix(in srgb, var(--dock-ct, #6496ff) 18%, transparent);
+  color: var(--dock-ct, #6496ff);
+}
+.ctl-spinner:has(.ctl-spinner-field:focus) {
+  border-color: var(--dock-ct, #6496ff);
+}
+
+/* Disabled (the settings panel's DELAYED rows render inert controls). */
+.ctl-spinner.is-disabled,
+.ctl-select.is-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ─── Drop select ──────────────────────────────────────────────────────────── */
+
+.ctl-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--dock-gap, 8px) * 0.5);
+  width: var(--ctl-select-width, 116px);
+  height: calc(var(--dock-gap, 8px) * 2.75);
+  padding-inline: calc(var(--dock-gap, 8px) * 0.75);
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: min(var(--dock-radius, 8px), 6px);
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+  font-family: var(--dock-font, system-ui, sans-serif);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color var(--dock-anim, 120ms) ease;
+}
+.ctl-select:hover {
+  border-color: color-mix(in srgb, var(--dock-ct, #6496ff) 55%, var(--dock-border, #262633));
+}
+.ctl-select:focus-visible {
+  outline: 1px solid var(--dock-ct, #6496ff);
+  outline-offset: 1px;
+}
+.ctl-select-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ctl-select-chevron {
+  flex: 0 0 auto;
+  font-size: 9px;
+  color: var(--dock-fg-muted, #8a8a99);
+  transition: transform var(--dock-anim, 120ms) ease;
+}
+.ctl-select[aria-expanded="true"] .ctl-select-chevron {
+  transform: rotate(180deg);
+  color: var(--dock-ct, #6496ff);
+}
+
+/* The floating listbox (appended to <body>, fixed to the trigger's rect). */
+.ctl-select-menu {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  padding: calc(var(--dock-gap, 8px) * 0.25);
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border, #262633) transparent;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-card, #13131c);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  font-family: var(--dock-font, system-ui, sans-serif);
+}
+.ctl-select-option {
+  display: flex;
+  align-items: center;
+  padding: calc(var(--dock-gap, 8px) * 0.5) calc(var(--dock-gap, 8px) * 0.75);
+  border-radius: min(var(--dock-radius, 8px), 5px);
+  font-size: 11.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ctl-select-option.is-active {
+  background: color-mix(in srgb, var(--dock-ct, #6496ff) 16%, transparent);
+  color: var(--dock-fg, #e6e6ef);
+}
+.ctl-select-option.is-selected {
+  color: var(--dock-fg, #e6e6ef);
+  font-weight: 600;
+}
+.ctl-select-option.is-selected::after {
+  content: "✓";
+  margin-left: auto;
+  padding-left: calc(var(--dock-gap, 8px) * 0.75);
+  font-size: 10px;
+  color: var(--dock-ct, #6496ff);
+}
+
+/* ─── List box (multi-select) ───────────────────────────────────────────────── */
+
+.ctl-listbox {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  height: var(--ctl-listbox-height, 148px);
+  margin: 0;
+  padding: calc(var(--dock-gap, 8px) * 0.25);
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border, #262633) transparent;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-bg-alt, #11111a);
+  font-family: var(--dock-font, system-ui, sans-serif);
+  outline: none;
+}
+.ctl-listbox:focus-visible {
+  border-color: var(--dock-ct, #6496ff);
+}
+.ctl-listbox-item {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--dock-gap, 8px) * 0.6);
+  flex: 0 0 auto;
+  min-height: calc(var(--dock-gap, 8px) * 2.75);
+  padding: calc(var(--dock-gap, 8px) * 0.5) calc(var(--dock-gap, 8px) * 0.75);
+  border-radius: min(var(--dock-radius, 8px), 5px);
+  font-size: 11.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+  cursor: pointer;
+  user-select: none;
+}
+.ctl-listbox-item .ctl-listbox-check {
+  flex: 0 0 auto;
+  width: 12px;
+  font-size: 10px;
+  color: var(--dock-ct, #6496ff);
+  visibility: hidden;
+}
+.ctl-listbox-item.is-selected {
+  background: color-mix(in srgb, var(--dock-ct, #6496ff) 16%, transparent);
+  color: var(--dock-fg, #e6e6ef);
+}
+.ctl-listbox-item.is-selected .ctl-listbox-check {
+  visibility: visible;
+}
+.ctl-listbox-item.is-cursor {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dock-ct, #6496ff) 45%, transparent);
+}
+.ctl-listbox-item:hover {
+  color: var(--dock-fg, #e6e6ef);
+}
+.ctl-listbox-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Progress bar ──────────────────────────────────────────────────────────── */
+
+.ctl-progress {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: calc(var(--dock-gap, 8px) * 1.5);
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: min(var(--dock-radius, 8px), 999px);
+  background: var(--dock-bg-muted, #1a1a24);
+  overflow: hidden;
+}
+.ctl-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--dock-ci, #00ffa3) 78%, var(--dock-ct, #6496ff)),
+    var(--dock-ct, #6496ff)
+  );
+  transition: width var(--dock-anim, 120ms) linear;
+}
+/* indeterminate: a shimmering band sweeps the neutral track */
+.ctl-progress.is-indeterminate .ctl-progress-fill {
+  width: 34%;
+  animation: ctl-progress-sweep 1.15s ease-in-out infinite;
+}
+@keyframes ctl-progress-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctl-progress.is-indeterminate .ctl-progress-fill {
+    animation: none;
+    width: 50%;
+    opacity: 0.5;
+  }
+}
+
+/* ─── Progress ring ─────────────────────────────────────────────────────────── */
+
+.ctl-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.ctl-ring-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ctl-ring-track {
+  stroke: var(--dock-bg-muted, #1a1a24);
+}
+.ctl-ring-arc {
+  stroke: var(--dock-ct, #6496ff);
+  transition: stroke-dashoffset var(--dock-anim, 120ms) linear;
+}
+.ctl-ring-value {
+  position: absolute;
+  font-family: var(--dock-font, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dock-fg, #e6e6ef);
+  letter-spacing: 0.02em;
+}
+.ctl-ring.is-indeterminate .ctl-ring-arc {
+  stroke: var(--dock-ct, #6496ff);
+  animation: ctl-ring-spin 1.1s linear infinite;
+  transform-origin: center;
+}
+@keyframes ctl-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctl-ring.is-indeterminate .ctl-ring-arc {
+    animation: none;
+    opacity: 0.55;
+  }
+}

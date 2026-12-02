@@ -1,0 +1,617 @@
+/*
+ * Spreadsheet Table Editor — styles
+ * ===================================
+ * The spreadsheet editor's structural styles (all `.ted-*` rules), ported
+ * from the reference table-editor component's injected stylesheet with the
+ * theme tokens swapped to the house `--dock-*` variables (no hardcoded
+ * colors — the reference's private `--te-*` palette is gone). Extended for
+ * the Excel-grade rework (range selection, merges, colors, formulas,
+ * toolbar + status bar).
+ *
+ * Layout contract with the component (table-editor-view.ts):
+ *   .ted-root            the editor shell (toolbar + scroller + status bar)
+ *   .ted-toolbar         the top chrome: merge/unmerge, color swatches, hint
+ *   .ted-tool-btn        a small toolbar button (20–22px; :disabled mutes it)
+ *   .ted-tool-sep        a thin vertical toolbar separator
+ *   .ted-swatches        the swatch group container
+ *   .ted-swatch          one highlight swatch (~16px, inline data color)
+ *   .ted-swatch-clear    the "no fill" swatch (diagonal strike)
+ *   .ted-tool-hint       the right-aligned formula hint text
+ *   .ted-scroll          the keyboard-focusable scroll viewport
+ *   .ted-grid            the CSS grid (row-label column + data columns +
+ *                        the trailing add-column; explicit px template; every
+ *                        cell is EXPLICITLY placed via inline grid-row/column
+ *                        so merge spans cannot shift auto-placement)
+ *   .ted-row             one grid row (display:contents — the cells are the
+ *                        outer grid's items; merged origins span rows)
+ *   .ted-corner          the sticky top-left corner cell (click = select all)
+ *   .ted-col-header      a column header (sticky top): label + hover × +
+ *                        right-edge resize handle; double-click renames;
+ *                        mousedown selects the column
+ *   .ted-col-label       the header's label span
+ *   .ted-col-x           the hover-revealed column remove button
+ *   .ted-resize-handle   the 7px right-edge drag handle (ew-resize)
+ *   .ted-col-rename      the inline rename input (double-click)
+ *   .ted-col-add         the trailing "+" column header cell
+ *   .ted-col-add-btn     the + button itself
+ *   .ted-row-header      a row-label cell (sticky left): label + hover ×;
+ *                        mousedown selects the row
+ *   .ted-row-header-selected / .ted-col-header-selected
+ *                        header accent tint while the full row/column is
+ *                        inside the selection
+ *   .ted-cell            one data cell (min-height keeps rows at 28px while
+ *                        merged origins stretch across their spanned rows)
+ *   .ted-cell-alt        even-row striping (zebra, from the row index)
+ *   .ted-cell-merged     the ORIGIN of a merged region (spans via inline
+ *                        grid-row/column; styled exactly like a normal cell)
+ *   .ted-cell-selected   every cell covered by the selection (translucent
+ *                        accent overlay via inset box-shadow — zebra striping
+ *                        and inline color tints still read underneath)
+ *   .ted-cell-active     the selection's focus cell (2px accent inset ring;
+ *                        always also .ted-cell-selected)
+ *   .ted-cell-formula    a cell rendering a computed formula value
+ *   .ted-cell-formula-error  a formula cell whose result is an error
+ *   .ted-cell-editing    the cell hosting the inline edit input
+ *   .ted-cell-input      the inline cell edit input
+ *   .ted-pad             the non-interactive filler under the add-column
+ *   .ted-row-add         the full-width "+ Add row" button (last row)
+ *   .ted-empty           the empty-state message row
+ *   .ted-resizing        root modifier while a column resize drag is active
+ *   .ted-statusbar       the bottom chrome: A1 reference + "fx" (left) and
+ *                        selection statistics (right)
+ *
+ * Architecture position: shared/reusable-ui/vanilla/styles (reusable
+ * presentation). Spec: docs/02-formal-architecture-specification.md §8.2,
+ * §14; docs/04 §12.
+ */
+
+.ted-root {
+  --ted-accent: var(--dock-ci, #00ffa3);
+  /* the house danger red (matches shell.css menu/command danger states) */
+  --ted-danger: #f87171;
+  font-family: var(--dock-font, system-ui);
+  color: var(--dock-fg);
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius, 8px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+.ted-root * {
+  box-sizing: border-box;
+}
+
+/* ---- toolbar (top chrome) ---- */
+
+.ted-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap; /* narrow hosts wrap the chrome instead of clipping it */
+  gap: 4px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--dock-border);
+  background: var(--dock-bg-alt);
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.ted-tool-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--dock-border);
+  border-radius: 4px;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font: 600 10px var(--dock-font, system-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dock-anim, 120ms), border-color var(--dock-anim, 120ms),
+    opacity var(--dock-anim, 120ms);
+}
+
+.ted-tool-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ted-accent) 55%, var(--dock-border));
+  color: var(--ted-accent);
+}
+
+.ted-tool-btn:focus-visible {
+  outline: 1px solid var(--ted-accent);
+  outline-offset: -1px;
+}
+
+.ted-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ted-tool-sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--dock-border);
+}
+
+.ted-swatches {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.ted-swatch {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  flex: 0 0 auto;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--dock-fg) 18%, transparent);
+  cursor: pointer;
+  transition: box-shadow var(--dock-anim, 120ms), opacity var(--dock-anim, 120ms);
+}
+
+.ted-swatch:hover:not(:disabled) {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ted-accent) 45%, transparent);
+}
+
+.ted-swatch:focus-visible {
+  outline: 1px solid var(--ted-accent);
+  outline-offset: 1px;
+}
+
+.ted-swatch:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* the "no fill" swatch — a diagonal strike over the base card color */
+.ted-swatch-clear {
+  background:
+    linear-gradient(
+      to top right,
+      transparent 44%,
+      var(--ted-danger) 46%,
+      var(--ted-danger) 54%,
+      transparent 56%
+    ),
+    var(--dock-bg);
+}
+
+.ted-tool-hint {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--dock-fg-muted);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ---- status bar (bottom chrome) ---- */
+
+.ted-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-height: 20px;
+  padding: 3px 8px;
+  border-top: 1px solid var(--dock-border);
+  background: var(--dock-bg-alt);
+  color: var(--dock-fg-muted);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ted-statusbar-left,
+.ted-statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ted-statusbar-ref {
+  color: var(--dock-fg);
+  font-weight: 600;
+}
+
+.ted-statusbar-fx {
+  color: var(--ted-accent);
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* Native scrollbars are globally replaced by the auto-hide overlay
+ * scrollbar system (see src/app/globals.css — universal kill rule +
+ * installOverlayScrollbars); this scroller intentionally styles NOTHING. */
+.ted-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+  position: relative;
+}
+
+.ted-scroll:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ted-accent) 30%, transparent);
+}
+
+.ted-grid {
+  display: inline-grid;
+  min-width: 100%; /* columns narrower than the host still fill it */
+}
+
+.ted-row {
+  display: contents;
+}
+
+/* ---- shared cell chrome ----
+ * min-height (not height) so merged ORIGIN cells can stretch across their
+ * spanned rows while every normal row stays a stable 28px. */
+
+.ted-corner,
+.ted-col-header,
+.ted-col-add,
+.ted-row-header,
+.ted-cell,
+.ted-pad {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 6px;
+  border-right: 1px solid var(--dock-border);
+  border-bottom: 1px solid var(--dock-border);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* the header row keeps its own slightly taller height */
+.ted-corner,
+.ted-col-header,
+.ted-col-add {
+  min-height: 30px;
+}
+
+/* ---- corner (sticky both axes) ---- */
+
+.ted-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  justify-content: center;
+  background: var(--dock-bg-alt);
+  color: var(--dock-fg-muted);
+  font: 700 9px/1 var(--dock-font, system-ui);
+  user-select: none;
+  cursor: pointer;
+}
+
+.ted-corner:hover {
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg);
+}
+
+/* ---- column headers (sticky top) ---- */
+
+.ted-col-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  gap: 2px;
+  background: var(--dock-bg-alt);
+  color: var(--dock-fg);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: default;
+  user-select: none;
+  transition: background var(--dock-anim, 120ms);
+}
+
+.ted-col-header:hover {
+  background: var(--dock-bg-muted);
+}
+
+.ted-col-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ted-col-x,
+.ted-row-x {
+  display: none;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--dock-fg-muted);
+  font: 700 11px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+}
+
+.ted-col-header:hover .ted-col-x,
+.ted-row-header:hover .ted-row-x {
+  display: inline-flex;
+}
+
+.ted-col-x:hover,
+.ted-row-x:hover {
+  color: var(--dock-ce, #ffaa40);
+}
+
+.ted-col-x:focus-visible,
+.ted-row-x:focus-visible {
+  display: inline-flex;
+  outline: 1px solid var(--ted-accent);
+}
+
+/* the right-edge resize grip — a 7px hot zone straddling the border */
+.ted-resize-handle {
+  position: absolute;
+  right: -3px;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+  z-index: 6;
+}
+
+.ted-resize-handle:hover {
+  background: color-mix(in srgb, var(--ted-accent) 55%, transparent);
+}
+
+/* the inline rename input (double-click on the header label) */
+.ted-col-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 18px;
+  padding: 0 3px;
+  border: 1px solid var(--ted-accent);
+  border-radius: 3px;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font: 600 10px var(--dock-font, system-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  outline: none;
+}
+
+/* the trailing "+" column */
+.ted-col-add {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 0;
+  background: var(--dock-bg-alt);
+}
+
+.ted-col-add-btn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--dock-fg-muted);
+  cursor: pointer;
+  transition: color var(--dock-anim, 120ms), background var(--dock-anim, 120ms);
+}
+
+.ted-col-add-btn:hover {
+  color: var(--ted-accent);
+  background: var(--dock-bg-muted);
+}
+
+.ted-col-add-btn:focus-visible {
+  outline: 2px solid var(--ted-accent);
+  outline-offset: -2px;
+}
+
+.ted-col-add-btn svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+/* ---- row labels (sticky left) ---- */
+
+.ted-row-header {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  gap: 3px;
+  background: var(--dock-bg-alt);
+  color: var(--dock-fg-muted);
+  font-size: 10px;
+  user-select: none;
+  transition: background var(--dock-anim, 120ms);
+}
+
+.ted-row-header:hover {
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg);
+}
+
+.ted-row-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- data cells ---- */
+
+.ted-cell {
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  cursor: cell;
+  text-overflow: ellipsis;
+  user-select: none; /* range drags must not select cell text */
+  transition: background 80ms var(--dock-anim, 120ms);
+}
+
+.ted-cell-alt {
+  background: color-mix(in srgb, var(--dock-bg-alt) 55%, var(--dock-bg));
+}
+
+/* the merged region's ORIGIN cell — visually identical to a normal cell
+ * (its span comes from inline grid-row/grid-column) */
+.ted-cell-merged {
+  cursor: cell;
+}
+
+/* formula cells render their computed value (the raw "=…" text only shows
+ * while editing) */
+.ted-cell-formula {
+  font-style: italic;
+  color: color-mix(in srgb, var(--ted-accent) 40%, var(--dock-fg));
+}
+
+.ted-cell-formula-error {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ted-danger);
+}
+
+/* SELECTION OVERLAYS — inset box-shadows, not backgrounds, so the inline
+ * color tints and zebra striping underneath still read through. */
+.ted-cell-selected {
+  box-shadow:
+    inset 0 0 0 999px color-mix(in srgb, var(--ted-accent) 14%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--ted-accent) 40%, transparent);
+}
+
+/* the active (focus) cell — a 2px accent inset ring; must come after
+ * .ted-cell-selected so the active shadow set wins when both apply */
+.ted-cell-active {
+  box-shadow:
+    inset 0 0 0 2px var(--ted-accent),
+    inset 0 0 0 999px color-mix(in srgb, var(--ted-accent) 10%, transparent);
+}
+
+/* full-row / full-column header tints (after the hover rules — the doubled
+ * class keeps the selected state above the hover state) */
+.ted-row-header.ted-row-header-selected {
+  background: color-mix(in srgb, var(--ted-accent) 18%, var(--dock-bg-alt));
+  color: var(--dock-fg);
+}
+
+.ted-col-header.ted-col-header-selected {
+  background: color-mix(in srgb, var(--ted-accent) 18%, var(--dock-bg-alt));
+}
+
+.ted-cell-editing {
+  padding: 0;
+  overflow: visible;
+}
+
+.ted-cell-input {
+  width: 100%;
+  height: 100%;
+  padding: 0 5px;
+  border: 2px solid var(--ted-accent);
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font: 11px var(--dock-font, system-ui);
+  outline: none;
+  user-select: text; /* the cell chrome is unselectable; the input is not */
+}
+
+/* non-interactive filler under the add-column for every data row */
+.ted-pad {
+  background: var(--dock-bg);
+}
+
+/* ---- bottom "+ Add row" (spans the full grid width) ---- */
+
+.ted-row-add {
+  grid-column: 1 / -1;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  border-top: 1px solid var(--dock-border);
+  background: transparent;
+  color: var(--dock-fg-muted);
+  font: 600 10px var(--dock-font, system-ui);
+  cursor: pointer;
+  transition: color var(--dock-anim, 120ms), background var(--dock-anim, 120ms);
+}
+
+.ted-row-add:hover {
+  color: var(--ted-accent);
+  background: var(--dock-bg-muted);
+}
+
+.ted-row-add:focus-visible {
+  outline: 2px solid var(--ted-accent);
+  outline-offset: -2px;
+}
+
+.ted-row-add svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* ---- empty state ---- */
+
+.ted-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 10px;
+  border-bottom: 1px solid var(--dock-border);
+  color: var(--dock-fg-muted);
+  font-size: 11px;
+  font-style: italic;
+}
+
+/* ---- during a column resize drag ---- */
+
+.ted-resizing,
+.ted-resizing * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+
+/* ---- motion preference ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ted-col-header,
+  .ted-row-header,
+  .ted-cell,
+  .ted-col-add-btn,
+  .ted-row-add,
+  .ted-tool-btn,
+  .ted-swatch {
+    transition: none;
+  }
+}

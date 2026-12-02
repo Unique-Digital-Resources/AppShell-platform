@@ -1,0 +1,1059 @@
+/*
+ * AppShell — website Theme Editor page styles.
+ *
+ * The three-pane workspace styled after the daisyUI theme generator: the
+ * theme select list (plain rows — a 2×2-dot preview box + name + the
+ * trailing check of the active row), the Customize column (the Name
+ * field, the tools row with the mode toggle + Reset edits + Copy CSS,
+ * then the divider-headed token groups — swatch tiles for colors with a
+ * per-token dialog, compact rows for numbers/strings) and the Components
+ * Demo pane (the atom components, non-interactive). All themed through
+ * the live `--dock-*` variables — the page itself re-skins as the user
+ * edits.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Workspace                                                           */
+/* ------------------------------------------------------------------ */
+
+.te-zone {
+  padding: 18px 0 56px;
+}
+
+.te-workspace {
+  /* the editor fills the remaining viewport; each pane scrolls inside */
+  height: calc(100dvh - 320px);
+  min-height: 560px;
+}
+
+.te-layout {
+  display: grid;
+  grid-template-columns: 236px 348px minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+/* one pane */
+.te-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: calc(var(--dock-radius) + 4px);
+  background: var(--dock-card);
+  overflow: hidden;
+}
+
+.te-pane-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--dock-border);
+  background: color-mix(in srgb, var(--dock-bg-alt) 60%, var(--dock-card));
+}
+
+/* daisyUI's list column headers — plain bold titles */
+.te-pane-title-big {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--dock-fg);
+}
+
+.te-pane-note {
+  font-size: 11px;
+  color: var(--dock-fg-muted);
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pane 1 — the theme select list (daisyUI rows)                       */
+/* ------------------------------------------------------------------ */
+
+.te-theme-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border) transparent;
+}
+
+.te-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dock-fg);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.te-theme-row:hover {
+  background: color-mix(in srgb, var(--dock-fg) 5%, transparent);
+}
+
+.te-theme-row.is-active {
+  background: var(--dock-bg-muted);
+}
+
+.te-theme-row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.te-theme-name {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the trailing check — visible only on the active row */
+.te-theme-check {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--dock-ci);
+  visibility: hidden;
+}
+
+.te-theme-row.is-active .te-theme-check {
+  visibility: visible;
+}
+
+/* the 2×2 dot preview riding the theme's own surface */
+.te-theme-swatch {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, 5px);
+  grid-auto-rows: 5px;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+}
+
+.te-theme-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pane 2 — the Customize column                                       */
+/* ------------------------------------------------------------------ */
+
+.te-token-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px 14px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border) transparent;
+}
+
+/* the Name field */
+.te-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px;
+  border: 1px solid var(--dock-border);
+  border-radius: 8px;
+  background: var(--dock-bg-muted);
+  cursor: default;
+}
+
+.te-name-label {
+  flex: none;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted);
+}
+
+.te-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--dock-fg);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.te-name-input:focus {
+  outline: none;
+}
+
+.te-name svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--dock-fg-muted);
+  opacity: 0.7;
+}
+
+/* the tools row: mode toggle | Reset edits | Copy CSS */
+.te-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0 2px;
+}
+
+/* the dark/light segmented toggle */
+.te-mode-toggle {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--dock-border);
+  border-radius: 8px;
+  background: var(--dock-bg-muted);
+}
+
+.te-mode-btn {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dock-fg-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.te-mode-btn:hover {
+  color: var(--dock-fg);
+}
+
+.te-mode-btn.is-active {
+  background: var(--dock-card);
+  color: var(--dock-fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* the two buttons (daisyUI's Random + CSS row) */
+.te-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 13px;
+  border: 1px solid var(--dock-border);
+  border-radius: 7px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    filter 140ms ease;
+}
+
+.te-btn:hover {
+  filter: brightness(1.18);
+}
+
+.te-btn:focus-visible {
+  outline: 1px solid var(--dock-ct);
+  outline-offset: 1px;
+}
+
+.te-btn-primary {
+  background: var(--dock-ci);
+  border-color: var(--dock-ci);
+  color: #08130d;
+  font-weight: 600;
+}
+
+.te-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.te-copy-label {
+  display: inline-flex;
+}
+
+/* the DIVIDER group headings — small bold label + the rule extending right */
+.te-divider {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 18px 0 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted);
+}
+
+.te-divider span {
+  flex: none;
+}
+
+.te-divider::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--dock-border) 80%, transparent);
+}
+
+/* the swatch tiles sit two per row */
+.te-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  align-items: start;
+}
+
+.te-tile-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* the daisyUI swatch: 56×40 rounded tile carrying a contrast label */
+.te-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--dock-fg) 14%, transparent);
+  border-radius: 8px;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    filter 140ms ease;
+}
+
+.te-tile:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.te-tile:focus-visible {
+  outline: 2px solid var(--dock-ct);
+  outline-offset: 1px;
+}
+
+.te-tile-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* the small dot marking a customized token */
+.te-tile.is-customized::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--dock-ce);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.te-tile-name {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--dock-fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* compact FIELD rows for the non-color tokens */
+.te-token-fields {
+  margin-top: 2px;
+}
+
+.te-token-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0 12px;
+}
+
+.te-token-row.is-customized .te-token-row-label {
+  color: var(--dock-ce);
+}
+
+.te-token-row-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--dock-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.te-token-controls {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.te-input {
+  padding: 5px 8px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: var(--dock-bg-alt);
+  color: var(--dock-fg);
+  font-family: var(--ash-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+}
+
+.te-token-number {
+  width: 72px;
+  text-align: right;
+}
+
+/* the number tokens' SPINNER host (the custom atom replaces the native
+ * number input — its own ctl-* styles carry the visuals). */
+.te-token-spinner {
+  display: inline-flex;
+}
+.te-token-spinner .ctl-spinner {
+  width: 84px;
+}
+
+/* the token dialog's alpha spinner host. */
+.te-dialog-alpha {
+  display: inline-flex;
+}
+.te-dialog-alpha .ctl-spinner {
+  width: 84px;
+}
+
+.te-token-text {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* The per-token color dialog (daisyUI opens a modal per swatch)       */
+/* ------------------------------------------------------------------ */
+
+.te-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--dock-bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.te-dialog {
+  width: min(360px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid var(--dock-border);
+  border-radius: 12px;
+  background: var(--dock-card);
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+}
+
+.te-dialog-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.te-dialog-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.te-dialog-value {
+  font-family: var(--ash-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--dock-fg-muted);
+}
+
+.te-dialog-body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.te-dialog-color {
+  width: 48px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--dock-border);
+  border-radius: 7px;
+  background: var(--dock-bg-muted);
+  cursor: pointer;
+}
+
+.te-dialog-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.te-dialog-color::-webkit-color-swatch {
+  border: none;
+  border-radius: 5px;
+}
+
+.te-dialog-color::-moz-color-swatch {
+  border: none;
+  border-radius: 5px;
+}
+
+.te-dialog-text {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.te-token-reset {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dock-fg-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.te-token-reset:hover {
+  color: var(--dock-ce);
+  border-color: color-mix(in srgb, var(--dock-ce) 40%, transparent);
+  background: color-mix(in srgb, var(--dock-ce) 8%, transparent);
+}
+
+.te-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pane 3 — the Components Demo columns (the atom components)          */
+/* ------------------------------------------------------------------ */
+
+.te-preview-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px 14px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border) transparent;
+}
+
+.te-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 1500px) {
+  .te-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.te-column .te-divider {
+  margin: 2px 0 8px;
+}
+
+.te-card {
+  margin-bottom: 12px;
+}
+
+.te-card-label {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--ash-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--dock-fg-muted);
+}
+
+/* the NON-INTERACTIVE preview host — pointer events pass through.
+ * FLEX COLUMN so the demos' `.cg-demo`/`.cg-fill` bodies stretch to any
+ * explicit host height (the percentage-height chain resolves). */
+.te-card-host {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--dock-border);
+  border-radius: var(--dock-radius);
+  background: var(--dock-bg-alt);
+  overflow: hidden;
+}
+
+.te-card-host > .cg-demo {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* The element-inspect system (Chrome-devtools-style selection)       */
+/* ------------------------------------------------------------------ */
+
+/* the Inspect toggle in the preview pane head */
+.te-inspect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid var(--dock-border);
+  border-radius: 7px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.te-inspect-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.te-inspect-btn:hover {
+  color: var(--dock-fg);
+  border-color: color-mix(in srgb, var(--dock-ct) 45%, var(--dock-border));
+}
+
+.te-inspect-btn.is-active {
+  background: var(--dock-ct);
+  border-color: var(--dock-ct);
+  color: #06102a;
+}
+
+.te-inspect-btn:focus-visible {
+  outline: 1px solid var(--dock-ct);
+  outline-offset: 1px;
+}
+
+/* inspect mode: the preview hosts become live and crosshair-picking */
+.te-pane--preview.te-inspecting .te-card-host {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.te-pane--preview.te-inspecting .te-card-host * {
+  cursor: crosshair;
+}
+
+/* the hover highlight — a fixed outline box (devtools-style) */
+.te-inspect-box {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border: 1.5px solid var(--dock-ct);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dock-ct) 10%, transparent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+/* the element chip (tag.class) riding above the box */
+.te-inspect-chip {
+  position: fixed;
+  z-index: 61;
+  pointer-events: none;
+  max-width: 60vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--dock-ct);
+  color: #06102a;
+  font-family: var(--ash-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* the inspect dialog (reuses .te-dialog-backdrop / .te-dialog) */
+.te-dialog--inspect {
+  width: min(460px, calc(100vw - 48px));
+}
+
+.te-inspect-scroll {
+  max-height: min(46vh, 380px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border) transparent;
+}
+
+.te-inspect-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.te-inspect-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  transition: background-color 120ms ease;
+}
+
+.te-inspect-row:hover {
+  background: color-mix(in srgb, var(--dock-fg) 4%, transparent);
+}
+
+.te-inspect-row:focus-within {
+  background: color-mix(in srgb, var(--dock-ct) 9%, transparent);
+}
+
+.te-inspect-prop {
+  flex: 0 0 118px;
+  font-family: var(--ash-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--dock-fg-muted);
+}
+
+.te-inspect-color {
+  flex: none;
+  width: 34px;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: var(--dock-bg-muted);
+  cursor: pointer;
+}
+
+.te-inspect-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.te-inspect-color::-webkit-color-swatch {
+  border: none;
+  border-radius: 4px;
+}
+
+.te-inspect-color::-moz-color-swatch {
+  border: none;
+  border-radius: 4px;
+}
+
+.te-inspect-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.te-inspect-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--dock-fg-muted);
+}
+
+/* the custom-token rows in the Customize column */
+.te-custom-token-input {
+  width: 150px;
+}
+
+/* ------------------------------------------------------------------ */
+/* USER-DEFINED MODES — the mode toggle's per-mode buttons + dialogs    */
+/* ------------------------------------------------------------------ */
+
+/* a user-defined mode button carries its label + the hover mini-actions
+ * (pencil rename / x remove) — the builtin Dark/Light stay plain */
+.te-mode-btn--custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px 4px 12px;
+}
+
+.te-mode-btn-text {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* the inline rename input riding inside the mode button's label */
+.te-mode-rename {
+  width: 92px;
+  padding: 2px 6px;
+  font-size: 11.5px;
+}
+
+/* the hover mini-actions — pencil (rename) + x (remove) */
+.te-mode-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.te-mode-act svg {
+  width: 12px;
+  height: 12px;
+}
+
+.te-mode-btn--custom:hover .te-mode-act,
+.te-mode-btn--custom:focus-within .te-mode-act {
+  opacity: 0.9;
+}
+
+.te-mode-act:hover {
+  color: var(--dock-fg);
+  background: color-mix(in srgb, var(--dock-fg) 10%, transparent);
+}
+
+.te-mode-act:focus-visible {
+  outline: 1px solid var(--dock-ct);
+  opacity: 1;
+}
+
+/* the "+" add-mode button closing the toggle */
+.te-mode-add {
+  font-weight: 700;
+}
+
+/* the add/remove mode dialog (reuses .te-dialog / .te-dialog-backdrop) */
+.te-dialog--mode {
+  width: min(340px, calc(100vw - 48px));
+}
+
+.te-mode-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.te-mode-form .te-mode-name-input {
+  width: 100%;
+}
+
+.te-dialog-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--dock-fg-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* CUSTOM-TOKEN VALUE EDITORS (per value kind) + the add-token form     */
+/* ------------------------------------------------------------------ */
+
+/* one value editor row: swatch + picker + text (+ alpha) or spinner + unit */
+.te-ctv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.te-ctv-swatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid color-mix(in srgb, var(--dock-fg) 22%, transparent);
+  border-radius: 5px;
+}
+
+.te-ctv-color {
+  flex: none;
+  width: 34px;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  background: var(--dock-bg-muted);
+  cursor: pointer;
+}
+
+.te-ctv-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.te-ctv-color::-webkit-color-swatch {
+  border: none;
+  border-radius: 4px;
+}
+
+.te-ctv-color::-moz-color-swatch {
+  border: none;
+  border-radius: 4px;
+}
+
+.te-ctv-text {
+  width: 108px;
+  min-width: 0;
+}
+
+.te-ctv-alpha {
+  display: inline-flex;
+}
+
+.te-ctv-alpha .ctl-spinner {
+  width: 72px;
+}
+
+.te-ctv-spin {
+  display: inline-flex;
+}
+
+.te-ctv-spin .ctl-spinner {
+  width: 72px;
+}
+
+.te-ctv-unit {
+  flex: none;
+  width: 62px;
+  padding: 5px 4px;
+}
+
+/* the "+ Add custom token" form: selector | prop | value | Add */
+.te-ctf {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.te-ctf-selector {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+
+.te-ctf-prop {
+  flex: 1 1 96px;
+  min-width: 0;
+}
+
+.te-ctf-value {
+  display: inline-flex;
+  flex: 1 1 170px;
+  align-items: center;
+  min-width: 0;
+}
+
+.te-ctf-add {
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1200px) {
+  .te-workspace {
+    height: auto;
+    min-height: 0;
+  }
+
+  .te-layout {
+    grid-template-columns: 224px minmax(0, 1fr);
+    height: auto;
+  }
+
+  .te-pane--themes {
+    max-height: 420px;
+  }
+
+  .te-pane--tokens {
+    max-height: 560px;
+  }
+
+  .te-pane--preview {
+    grid-column: 1 / -1;
+    max-height: 760px;
+  }
+}
+
+@media (max-width: 800px) {
+  .te-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .te-pane--themes {
+    max-height: 280px;
+  }
+
+  .te-pane--tokens {
+    max-height: 520px;
+  }
+
+  .te-pane--preview {
+    max-height: none;
+  }
+
+  .te-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .te-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

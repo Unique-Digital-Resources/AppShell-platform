@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2D Interactive Globe - Contained Instrument</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <style>
+        :root {
+            /* Dynamic Scaling */
+            --base-scale: min(85vw, 75vh);
+            
+            /* Dimensions relative to the base scale */
+            --globe-size: calc(var(--base-scale) * 0.65);
+            --ruler-size: calc(var(--globe-size) + (var(--base-scale) * 0.08));
+            --daynight-size: calc(var(--ruler-size) + (var(--base-scale) * 0.08));
+            
+            /* Theme Colors */
+            --space-bg: #0b0d13;
+            --globe-shadow: inset -30px -30px 80px rgba(0,0,0,0.95), 0 0 30px rgba(0,0,0,0.5);
+            --accent-color: #00f2ff;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --ruler-color: rgba(255, 255, 255, 0.4);
+            
+            /* Dynamic Sun Variables */
+            --sun-color: #ffffff;
+            --sun-glow: rgba(255, 255, 255, 0.8);
+            
+            /* Dynamic Map Variables */
+            --map-filter: none;
+            --atmosphere-color: transparent;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--space-bg);
+            background-image: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* --- Main Layout Wrapper --- */
+        .app-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            height: 100%;
+            flex-shrink: 0; 
+        }
+
+        /* --- The Contained Instrument Area --- */
+        .instrument-area {
+            position: relative;
+            width: var(--daynight-size);
+            height: var(--daynight-size);
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- LAYER 1: Globe Wrapper (Bottom Layer) --- */
+        .globe-wrapper {
+            width: var(--globe-size);
+            height: var(--globe-size);
+            position: relative;
+            z-index: 1;
+        }
+
+        #globe {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--globe-shadow);
+            cursor: grab;
+            transition: box-shadow 0.5s ease; 
+        }
+        #globe:active { cursor: grabbing; }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            filter: var(--map-filter);
+            transition: filter 1.5s ease;
+        } 
+
+        .color-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+            background-color: var(--atmosphere-color);
+            mix-blend-mode: multiply;
+            transition: background-color 1.5s ease;
+        }
+
+        .light-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 3;
+            background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.2) 0%, transparent 80%);
+            mix-blend-mode: overlay;
+        }
+
+        /* --- LAYER 2: Day/Night Ring --- */
+        .daynight-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 4; 
+        }
+        
+        .sun-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 8; 
+            transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .sun {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            margin-left: -10px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--sun-color);
+            box-shadow: 0 0 25px var(--sun-glow);
+            transition: background 1.5s ease, box-shadow 1.5s ease;
+        }
+        
+        .sun-label {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.6);
+            font-size: 11px;
+            font-weight: bold;
+            text-shadow: 0 0 4px rgba(0,0,0,0.8);
+            white-space: nowrap;
+        }
+
+        /* --- LAYER 3: Circular Ruler (Longitude) --- */
+        .circular-ruler {
+            position: absolute;
+            width: var(--ruler-size);
+            height: var(--ruler-size);
+            border: 1px solid var(--ruler-color);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+            /* Perfect centering */
+            margin: auto;
+            top: 0; left: 0; right: 0; bottom: 0;
+        }
+
+        .tick {
+            position: absolute;
+            background: var(--ruler-color);
+            left: 50%;
+            top: 0;
+        }
+        .tick.major { height: 10px; width: 2px; margin-left: -1px; opacity: 0.8; }
+        .tick.minor { height: 5px; width: 1px; margin-left: -0.5px; opacity: 0.4; }
+
+        .tick-label {
+            position: absolute;
+            color: var(--accent-color);
+            font-size: 10px;
+            text-align: center;
+            width: 25px;
+            height: 10px;
+            line-height: 10px;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+        }
+
+        /* --- LAYER 4: Thumb Indicator --- */
+        .thumb-container {
+            position: absolute;
+            width: var(--ruler-size);
+            height: var(--ruler-size);
+            pointer-events: none;
+            z-index: 7;
+            transition: transform 0.1s linear; 
+            /* Perfect centering */
+            margin: auto;
+            top: 0; left: 0; right: 0; bottom: 0;
+        }
+
+        .thumb {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: var(--accent-color);
+            border: 2px solid white;
+            border-radius: 50%;
+            top: -7px; 
+            left: 50%;
+            margin-left: -7px;
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+        .thumb::after {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: 5px;
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to bottom, var(--accent-color), transparent);
+        }
+
+        /* --- LAYER 5: Horizontal Ruler (Latitude) --- */
+        /* RESTORED ORIGINAL DESIGN LOGIC */
+        .horizontal-ruler-container {
+            position: absolute;
+            width: 90%; /* Original Width */
+            height: 40px; /* Original Height */
+            top: 50%;
+            /* Center the 90% width container in the instrument area */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            
+            z-index: 6; /* Overlay */
+            pointer-events: none;
+            overflow: hidden; /* Original Overflow */
+            display: flex;
+            justify-content: center;
+        }
+
+        .static-ruler-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--ruler-color);
+            z-index: 2;
+        }
+
+        .ruler-strip {
+            position: absolute;
+            top: 0;
+            /* FIX: Center the strip initially. The JS will translate relative to this center. */
+            left: 50%;
+            height: 100%;
+            background: transparent;
+            will-change: transform;
+            display: flex;
+            align-items: center;
+            /* Initial transform to center the strip within the container */
+            transform: translateX(-50%); 
+        }
+
+        .ruler-item {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ruler-tick {
+            width: 1px;
+            background: var(--accent-color);
+            position: relative;
+        }
+        .ruler-tick.major { height: 20px; background: #fff; }
+        .ruler-tick.medium { height: 12px; opacity: 0.7; }
+        .ruler-tick.minor { height: 6px; opacity: 0.4; }
+
+        .ruler-label {
+            margin-top: 5px;
+            color: #fff;
+            font-size: 10px;
+            width: 30px;
+            text-align: center;
+        }
+        .ruler-label.zero {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 12px;
+            text-shadow: 0 0 5px rgba(0, 242, 255, 0.5);
+        }
+
+        /* Leaflet Controls */
+        .leaflet-control-zoom, .leaflet-control-attribution { display: none !important; }
+
+        /* --- The Exception: Theme Controls --- */
+        .theme-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 10px 5px;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            flex-shrink: 0; 
+        }
+
+        .theme-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: #888;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .theme-btn.active {
+            background: var(--accent-color);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
+            border-color: var(--accent-color);
+        }
+
+        @media (max-width: 400px) {
+            .app-wrapper { gap: 10px; }
+            .theme-btn { width: 35px; height: 35px; font-size: 9px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Wrapper -->
+    <div class="app-wrapper">
+        
+        <!-- THE CONTAINED INSTRUMENT -->
+        <div class="instrument-area">
+            
+            <!-- LAYER 1: Map (Bottom) -->
+            <div class="globe-wrapper">
+                <div id="globe">
+                    <div class="color-overlay"></div>
+                    <div class="light-overlay"></div>
+                    <div id="map"></div>
+                </div>
+            </div>
+
+            <!-- LAYER 2: Day/Night Ring -->
+            <div class="daynight-ring">
+                <div class="sun-container" id="sunContainer">
+                    <div class="sun" id="sunOrb">
+                        <div class="sun-label" id="sunLabel">NOON</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LAYER 3: Circular Ruler (Longitude) -->
+            <div class="circular-ruler" id="circularRuler">
+                <!-- Ticks generated via JS -->
+            </div>
+
+            <!-- LAYER 4: Horizontal Ruler (Latitude) -->
+            <div class="horizontal-ruler-container" id="horizontalRulerContainer">
+                <div class="static-ruler-line"></div>
+                <div class="ruler-strip" id="rulerStrip">
+                    <!-- Ticks generated via JS -->
+                </div>
+            </div>
+
+            <!-- LAYER 5: Thumb (Cursor Follower) -->
+            <div class="thumb-container" id="thumbContainer">
+                <div class="thumb"></div>
+            </div>
+
+        </div>
+
+        <!-- THE EXCEPTION: Theme Controls -->
+        <div class="theme-controls">
+            <div class="theme-btn active" onclick="setTheme('time')" title="Time Based Colors">TIME</div>
+            <div class="theme-btn" onclick="setTheme('dark')" title="Dark Mode">DARK</div>
+            <div class="theme-btn" onclick="setTheme('light')" title="Light Mode">LIGHT</div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        // --- Configuration & Data ---
+        const countries = [
+            { name: "United States", lat: 37.0902, lng: -95.7129 },
+            { name: "Brazil", lat: -14.2350, lng: -51.9253 },
+            { name: "United Kingdom", lat: 55.3781, lng: -3.4360 },
+            { name: "France", lat: 46.2276, lng: 2.2137 },
+            { name: "Germany", lat: 51.1657, lng: 10.4515 },
+            { name: "Russia", lat: 61.5240, lng: 105.3188 },
+            { name: "China", lat: 35.8617, lng: 104.1954 },
+            { name: "Japan", lat: 36.2048, lng: 138.2529 },
+            { name: "India", lat: 20.5937, lng: 78.9629 },
+            { name: "Australia", lat: -25.2744, lng: 133.7751 },
+            { name: "South Africa", lat: -30.5595, lng: 22.9375 },
+            { name: "Egypt", lat: 26.8206, lng: 30.8025 },
+            { name: "Greenland", lat: 71.7069, lng: -42.6043 },
+            { name: "Iceland", lat: 64.9631, lng: -19.0208 }
+        ];
+
+        const config = {
+            zoomLevel: 3,
+            center: [20, 0],
+            maxLat: 85, 
+            minLat: -85,
+            sensitivity: 1.0,
+            latRange: 180,
+            pixelsPerDegree: 15 // Restored original constant
+        };
+
+        let currentTheme = 'time';
+
+        // --- Map Initialization ---
+        const map = L.map('map', {
+            center: config.center,
+            zoom: config.zoomLevel,
+            zoomControl: false,
+            attributionControl: false,
+            dragging: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false,
+            worldCopyJump: true, 
+            noWrap: false
+        });
+
+        const lightTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 19
+        });
+        
+        const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 19
+        });
+
+        lightTiles.addTo(map);
+        let activeMarker = null;
+
+        // --- Element References ---
+        const circularRuler = document.getElementById('circularRuler');
+        const thumbContainer = document.getElementById('thumbContainer');
+        const rulerStrip = document.getElementById('rulerStrip');
+        const sunContainer = document.getElementById('sunContainer');
+        const sunLabel = document.getElementById('sunLabel');
+        const root = document.documentElement;
+        const instrumentArea = document.querySelector('.instrument-area');
+        
+        let radius = 0;
+
+        // --- Ruler Logic ---
+
+        function initCircularRuler() {
+            radius = circularRuler.offsetWidth / 2;
+            circularRuler.innerHTML = ''; 
+
+            for (let i = 0; i < 360; i++) {
+                const isMajor = i % 10 === 0;
+                const tick = document.createElement('div');
+                tick.className = isMajor ? 'tick major' : 'tick minor';
+                tick.style.height = isMajor ? '12px' : '6px';
+                tick.style.top = '0'; 
+                tick.style.left = '50%';
+                tick.style.marginLeft = isMajor ? '-1px' : '-0.5px';
+                tick.style.transform = `translate(-50%, 0) rotate(${i}deg)`;
+                tick.style.transformOrigin = `center ${radius}px`;
+                
+                circularRuler.appendChild(tick);
+
+                if (i % 30 === 0) {
+                    const label = document.createElement('div');
+                    label.className = 'tick-label';
+                    label.innerText = i;
+                    const rad = (i * Math.PI) / 180;
+                    const r = radius - 25; 
+                    const x = radius + r * Math.sin(rad);
+                    const y = radius - r * Math.cos(rad);
+                    label.style.left = x + 'px';
+                    label.style.top = y + 'px';
+                    circularRuler.appendChild(label);
+                }
+            }
+        }
+
+        function initHorizontalRuler() {
+            // Restored Original Logic
+            const step = 1; 
+            const totalWidth = (config.latRange + 10) * config.pixelsPerDegree; 
+            rulerStrip.style.width = `${totalWidth}px`;
+            rulerStrip.innerHTML = '';
+
+            for (let lat = -90; lat <= 90; lat += step) {
+                const item = document.createElement('div');
+                item.className = 'ruler-item';
+                
+                // Original Math
+                const pxFromLeft = (lat + 90) * config.pixelsPerDegree;
+                item.style.left = `${pxFromLeft}px`;
+
+                const tick = document.createElement('div');
+                if (lat % 10 === 0) {
+                    tick.className = 'ruler-tick major';
+                    const label = document.createElement('div');
+                    label.className = 'ruler-label' + (lat === 0 ? ' zero' : '');
+                    label.innerText = Math.abs(lat) + '°';
+                    item.appendChild(label);
+                } else if (lat % 5 === 0) {
+                    tick.className = 'ruler-tick medium';
+                } else {
+                    tick.className = 'ruler-tick.minor';
+                }
+                
+                item.appendChild(tick);
+                rulerStrip.appendChild(item);
+            }
+        }
+
+        // --- Interaction Logic ---
+
+        function selectCountry(country) {
+            if (activeMarker) map.removeLayer(activeMarker);
+            activeMarker = L.circleMarker([country.lat, country.lng], {
+                radius: 8,
+                fillColor: "#00f2ff",
+                color: "#fff",
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.8
+            }).addTo(map);
+
+            const safeLat = Math.max(config.minLat, Math.min(config.maxLat, country.lat));
+            map.panTo([safeLat, country.lng], { animate: true });
+            updateInstruments();
+        }
+
+        window.setTheme = function(theme) {
+            currentTheme = theme;
+            
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.innerText.toLowerCase().includes(theme)) {
+                    btn.classList.add('active');
+                }
+            });
+
+            if (theme === 'dark') {
+                if(map.hasLayer(lightTiles)) map.removeLayer(lightTiles);
+                darkTiles.addTo(map);
+            } else {
+                if(map.hasLayer(darkTiles)) map.removeLayer(darkTiles);
+                lightTiles.addTo(map);
+            }
+
+            updateInstruments();
+        }
+
+        // --- Drag Logic ---
+        const globeEl = document.getElementById('globe');
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+
+        globeEl.addEventListener('mousedown', startDrag);
+        globeEl.addEventListener('touchstart', startDrag, { passive: false });
+
+        window.addEventListener('mousemove', onDrag);
+        window.addEventListener('touchmove', onDrag, { passive: false });
+
+        window.addEventListener('mouseup', endDrag);
+        window.addEventListener('touchend', endDrag);
+
+        function startDrag(e) {
+            isDragging = true;
+            const point = e.touches ? e.touches[0] : e;
+            startX = point.clientX;
+            startY = point.clientY;
+            globeEl.style.cursor = 'grabbing';
+        }
+
+        function onDrag(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+
+            const point = e.touches ? e.touches[0] : e;
+            const dx = point.clientX - startX;
+            const dy = point.clientY - startY;
+
+            moveMap(dx, dy);
+
+            startX = point.clientX;
+            startY = point.clientY;
+        }
+
+        function endDrag() {
+            isDragging = false;
+            globeEl.style.cursor = 'grab';
+        }
+
+        function moveMap(deltaX, deltaY) {
+            const currentCenter = map.getCenter();
+            const currentCenterPt = map.latLngToContainerPoint(currentCenter);
+            let targetPt = currentCenterPt.subtract([deltaX, deltaY]);
+
+            const containerSize = map.getSize();
+            const halfHeight = containerSize.y / 2;
+            const northLimitPt = map.latLngToContainerPoint([config.maxLat, currentCenter.lng]);
+            const southLimitPt = map.latLngToContainerPoint([config.minLat, currentCenter.lng]);
+            const minAllowedCenterY = northLimitPt.y + halfHeight;
+            const maxAllowedCenterY = southLimitPt.y - halfHeight;
+
+            if (targetPt.y < minAllowedCenterY) targetPt.y = minAllowedCenterY;
+            else if (targetPt.y > maxAllowedCenterY) targetPt.y = maxAllowedCenterY;
+
+            const finalLatLng = map.containerPointToLatLng(targetPt);
+            map.panTo(finalLatLng, { animate: false });
+        }
+
+        // --- Day/Night Logic ---
+
+        function getApproxLocalTime(lng) {
+            const now = new Date();
+            const utcHour = now.getUTCHours() + (now.getUTCMinutes() / 60);
+            const offset = lng / 15;
+            let localHour = utcHour + offset;
+            if (localHour < 0) localHour += 24;
+            if (localHour >= 24) localHour -= 24;
+            return localHour;
+        }
+
+        function updateDayNightCycle(localHour) {
+            const degrees = (localHour - 12) * 15;
+            sunContainer.style.transform = `rotate(${degrees}deg)`;
+            
+            const h = localHour;
+            let sunColor, sunGlow, mapFilter, atmosphereColor, timeLabel;
+
+            if (currentTheme === 'time') {
+                if (h >= 8 && h < 16) {
+                    sunColor = '#fffbe6'; 
+                    sunGlow = 'rgba(255, 255, 200, 0.9)';
+                    mapFilter = 'sepia(0.6) hue-rotate(165deg) saturate(3.5) brightness(1.1)';
+                    atmosphereColor = 'rgba(135, 206, 250, 0.2)'; 
+                    timeLabel = "DAY";
+                } else if (h >= 6 && h < 8) {
+                    sunColor = '#fffacd'; 
+                    sunGlow = 'rgba(255, 220, 150, 0.8)';
+                    mapFilter = 'sepia(0.4) hue-rotate(150deg) saturate(2.5)';
+                    atmosphereColor = 'rgba(200, 230, 255, 0.3)';
+                    timeLabel = "MORNING";
+                } else if (h >= 16 && h < 18) {
+                    sunColor = '#ff4500'; 
+                    sunGlow = 'rgba(255, 69, 0, 0.9)';
+                    mapFilter = 'sepia(0.7) hue-rotate(-30deg) saturate(4.0) contrast(1.2)';
+                    atmosphereColor = 'rgba(255, 100, 50, 0.4)';
+                    timeLabel = "SUNSET";
+                } else if (h >= 18 && h < 20) {
+                    sunColor = '#d8bfd8'; 
+                    sunGlow = 'rgba(200, 200, 255, 0.5)';
+                    mapFilter = 'brightness(0.6) sepia(0.3) hue-rotate(220deg) saturate(1.5)';
+                    atmosphereColor = 'rgba(75, 0, 130, 0.4)';
+                    timeLabel = "EVENING";
+                } else {
+                    sunColor = '#e0ffff'; 
+                    sunGlow = 'rgba(255, 255, 255, 0.3)';
+                    mapFilter = 'brightness(0.4) hue-rotate(180deg) saturate(2.0)';
+                    atmosphereColor = 'rgba(0, 0, 100, 0.5)';
+                    timeLabel = "NIGHT";
+                }
+            } else {
+                mapFilter = 'none';
+                atmosphereColor = 'transparent';
+                sunGlow = 'rgba(255,255,255,0.2)';
+                sunColor = '#ffffff';
+                timeLabel = (h >= 6 && h < 18) ? "DAY" : "NIGHT";
+            }
+
+            root.style.setProperty('--sun-color', sunColor);
+            root.style.setProperty('--sun-glow', sunGlow);
+            root.style.setProperty('--map-filter', mapFilter);
+            root.style.setProperty('--atmosphere-color', atmosphereColor);
+            sunLabel.innerText = timeLabel;
+        }
+
+        function updateInstruments() {
+            const center = map.getCenter();
+            const lat = center.lat;
+            const lng = center.lng;
+
+            //1. Longitude Thumb
+            const thumbRotation = lng * -1;
+            thumbContainer.style.transform = `rotate(${thumbRotation}deg)`;
+
+            // 2. Latitude Strip
+            const offsetPixels = lat * config.pixelsPerDegree;
+            
+            // FIX: Combine the CSS centering (-50%) with the dynamic offset
+            // The CSS sets the strip center to the container center. 
+            // Lat 0 is at the strip's center. 
+            // We want to move the strip so that 'lat' is at the container center.
+            // We shift the strip by 'offset' pixels.
+            rulerStrip.style.transform = `translateX(calc(-50% - ${offsetPixels}px))`;
+            
+            // 3. Sun & Colors
+            const localHour = getApproxLocalTime(lng);
+            updateDayNightCycle(localHour);
+        }
+
+        map.on('move', updateInstruments);
+
+        // --- Init ---
+        const resizeObserver = new ResizeObserver(() => {
+            initCircularRuler();
+            initHorizontalRuler();
+            updateInstruments();
+        });
+
+        window.addEventListener('load', () => {
+            resizeObserver.observe(instrumentArea);
+        });
+
+    </script>
+</body>
+</html>

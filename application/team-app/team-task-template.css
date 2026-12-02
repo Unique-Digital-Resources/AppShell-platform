@@ -1,0 +1,76 @@
+/*
+ * Team Task Card Template — the app's task card design (application/team-app).
+ * Class contract with team-task-template.ts (.ttc-*); neutral colors flow
+ * through the --dock-* theme variables — every OTHER color (badges,
+ * avatars, bar titles) is a data color applied inline from the domain.
+ */
+
+.ttc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ttc-title {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--dock-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the gantt bar variant — color set inline (contrast against the bar data color) */
+.ttc-title-compact {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 11px;
+}
+
+.ttc-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ttc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  min-width: 0;
+}
+
+.ttc-days {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  font: 10px/1 var(--dock-font, system-ui);
+  color: var(--dock-fg-muted, var(--dock-fg));
+  white-space: nowrap;
+}
+
+/* the static pre-hover description (ellipsized) — replaced in place by the
+   live marquee on the card's first pointerenter */
+.ttc-desc {
+  font: 10px/1.5 var(--dock-font, system-ui);
+  color: var(--dock-fg-muted, var(--dock-fg));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ttc-marquee {
+  min-width: 0;
+}
+
+.ttc-missing {
+  font: 11px/1.4 var(--dock-font, system-ui);
+  color: var(--dock-fg-muted, var(--dock-fg));
+}

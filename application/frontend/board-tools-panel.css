@@ -1,0 +1,316 @@
+/*
+ * Board Tools Panel — the board command + zoom & fit dock (application
+ * frontend). Class contract with board-tools-panel.ts (.btp-*); colors flow
+ * through the --dock-* theme variables (no hardcoded palette colors; the
+ * board accent rides the --board-* token with the docking-accent fallback).
+ *
+ * THE DOCK-DIMENSION RULE (strict single line): every tool sits on exactly
+ * ONE LINE — a HORIZONTAL strip while the dock is wider than tall
+ * (`data-orient="h"`), a VERTICAL strip while taller than wide
+ * (`data-orient="v"`). STRICT ORDER: vertical means one item per row (one
+ * column overall — no multi-per-row grids, no wrapping); horizontal means
+ * one item per column (one row overall). The slider stretches along the
+ * line (VERTICALLY through writing-mode while the dock is vertical);
+ * overflow scrolls along it.
+ */
+
+.btp-root {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* fill the dock body's box (column-flex child: main axis + width) so the
+   * orientation measurement reads the DOCK's dimensions, not the content's */
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  gap: 6px;
+  padding: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* HORIZONTAL dock (wide + short): the whole dock content is ONE ROW — the
+ * tools strip and the status readout share the single line (the status
+ * rides at its end, truncating). */
+.btp-root[data-orient="h"] {
+  flex-direction: row;
+  align-items: center;
+}
+
+/* ---- the single tools line ---- */
+
+.btp-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+/* VERTICAL strip (tall side docks): the line runs top→bottom — STRICTLY one
+ * tool per row: the tool groups dissolve into the same column (their
+ * children stack full-width), the slider spans its own row, overflow
+ * scrolls downward. */
+.btp-root[data-orient="v"] .btp-strip {
+  flex-direction: column;
+  align-items: stretch;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border) transparent;
+}
+
+/* HORIZONTAL strip (wide bottom/top docks): the line runs left→right — one
+ * tool per column, no wrapping; the slider stretches to the leftover width;
+ * overflow scrolls sideways. */
+.btp-root[data-orient="h"] .btp-strip {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-border) transparent;
+}
+
+/* ---- the tool groups (inline clusters on the line) ---- */
+
+.btp-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* STRICT one-per-row in vertical docks: the groups THEMSELVES join the
+ * column — each group lays out top→bottom with full-width children, so no
+ * row ever carries more than one tool (no grid look, no wrap). */
+.btp-root[data-orient="v"] .btp-group {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ---- the icon command groups (selection / align / distribute / justify /
+ * grid): a muted group label rides the line before its icon buttons
+ * (a full-width row header in vertical docks — the label is one item on
+ * the line, never beside a tool). ---- */
+
+.btp-group-label {
+  flex: 0 0 auto;
+  font: 9px/1.2 var(--dock-font, system-ui);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  white-space: nowrap;
+}
+
+/* vertical docks: the label opens its group as a hairline-topped section
+ * header (the first group rides the strip's top edge — no stray rule) */
+.btp-root[data-orient="v"] .btp-cmd-group {
+  margin-top: 6px;
+}
+.btp-root[data-orient="v"] .btp-cmd-group:first-child {
+  margin-top: 0;
+}
+.btp-root[data-orient="v"] .btp-group-label {
+  width: 100%;
+  padding: 3px 0 1px;
+  border-top: 1px solid var(--dock-border);
+}
+
+/* horizontal docks: the label rides inline before the buttons */
+.btp-root[data-orient="h"] .btp-cmd-group {
+  align-items: center;
+  margin-right: 2px;
+}
+
+/* ---- the icon command buttons (.btp-icon) ----
+ * Square 26×26 glyph buttons (16px inline SVG, stroke currentColor): the
+ * command surface of the board foundation's selection / align / distribute /
+ * justify / grid / minimap groups. `.is-on` = the PRESSED state (the
+ * command's effect is currently live in the board state — grid visible /
+ * grid mode / minimap shown). */
+
+.btp-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: 5px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg);
+  cursor: pointer;
+  transition: border-color 100ms var(--dock-anim, ease), color 100ms var(--dock-anim, ease),
+    background-color 100ms var(--dock-anim, ease);
+}
+
+.btp-icon svg {
+  display: block;
+  pointer-events: none;
+}
+
+.btp-icon:hover {
+  border-color: var(--board-accent, var(--dock-ci, #d9ff66));
+  color: var(--board-accent, var(--dock-ci, #d9ff66));
+}
+
+/* the PRESSED state — the accent tints the button (border + glyph + a
+ * translucent accent fill; the board accent with the docking fallback) */
+.btp-icon.is-on {
+  border-color: var(--board-accent, var(--dock-ci, #d9ff66));
+  color: var(--board-accent, var(--dock-ci, #d9ff66));
+  background: color-mix(in srgb, var(--board-accent, var(--dock-ci, #d9ff66)) 14%, var(--dock-bg-muted));
+}
+
+/* vertical docks: the icon buttons fill their row (strict one-per-row —
+ * the glyph centers in the full-width cell like the fit buttons' text) */
+.btp-root[data-orient="v"] .btp-icon {
+  width: 100%;
+}
+
+/* ---- the text controls ---- */
+
+.btp-btn {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--dock-border);
+  border-radius: 5px;
+  background: var(--dock-bg-muted);
+  color: var(--dock-fg);
+  font: 11px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 100ms var(--dock-anim, ease), color 100ms var(--dock-anim, ease);
+}
+
+.btp-btn:hover:not(:disabled) {
+  border-color: var(--board-accent, var(--dock-ci, #d9ff66));
+  color: var(--board-accent, var(--dock-ci, #d9ff66));
+}
+
+.btp-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btp-root[data-orient="v"] .btp-fit {
+  flex: 1 1 auto;
+  width: 100%;
+  text-align: center;
+}
+
+.btp-root[data-orient="h"] .btp-fit {
+  flex: 0 0 auto;
+}
+
+/* the percentage readout — a compact number input between the step buttons */
+.btp-pct {
+  width: 58px;
+  height: 26px;
+  padding: 0 4px;
+  border: 1px solid var(--dock-border);
+  border-radius: 5px;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font: 11px/1 var(--dock-font, system-ui);
+  text-align: right;
+  -moz-appearance: textfield;
+}
+
+.btp-pct::-webkit-outer-spin-button,
+.btp-pct::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.btp-pct:focus {
+  border-color: var(--board-accent, var(--dock-ci, #d9ff66));
+  outline: none;
+}
+
+.btp-pct:disabled {
+  opacity: 0.45;
+}
+
+.btp-pct-label {
+  font: 11px/1 var(--dock-font, system-ui);
+  color: var(--dock-fg-muted, var(--dock-fg));
+}
+
+/* vertical docks: the percentage input fills its row (strict one-per-row) */
+.btp-root[data-orient="v"] .btp-pct {
+  width: 100%;
+  text-align: right;
+}
+
+/* ---- the zoom slider ----
+ * HORIZONTAL docks: stretches along the row to the leftover width. */
+
+.btp-slider {
+  height: 22px;
+  margin: 0;
+  accent-color: var(--board-accent, var(--dock-ci, #d9ff66));
+  cursor: pointer;
+  min-width: 0;
+}
+
+.btp-root[data-orient="h"] .btp-slider {
+  flex: 1 1 120px;
+  min-width: 80px;
+}
+
+/* VERTICAL docks: the slider renders VERTICALLY on its OWN row in the
+ * column (still strictly one tool per row — the track runs top→bottom).
+ * `writing-mode: vertical-lr` turns the range's progression axis vertical
+ * (values grow downward by default); `direction: rtl` flips that axis so
+ * the MAXIMUM sits at the TOP — dragging/thumbing UP zooms IN.
+ * (`appearance: slider-vertical` is kept as the legacy fallback for older
+ * engines that predate writing-mode support on range inputs.) */
+.btp-root[data-orient="v"] .btp-slider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  appearance: slider-vertical;
+  -webkit-appearance: slider-vertical;
+  width: auto;
+  height: auto;
+  min-height: 96px;
+  max-height: 160px;
+  flex: 0 0 auto;
+  align-self: stretch;
+}
+
+.btp-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---- the status line ---- */
+
+.btp-status {
+  font: 10px/1.4 var(--dock-font, system-ui);
+  color: var(--dock-fg-muted, var(--dock-fg));
+  min-height: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* horizontal docks: the status rides the END of the single tools row
+ * (truncating — never a second row); vertical docks keep it under the column. */
+.btp-root[data-orient="h"] .btp-status {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.btp-root[data-orient="v"] .btp-status {
+  flex: 0 0 auto;
+}
+
+.btp-status-hint {
+  color: var(--dock-accent, var(--dock-ci, #d9ff66));
+}

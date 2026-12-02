@@ -1,0 +1,280 @@
+/*
+ * Object Properties Panel — app dock content styles
+ * ====================================================
+ * The OBJECT PROPERTIES dock's structural styles: header (object name +
+ * kind), the GENERAL property GROUPS (inner boxes with headers + the
+ * register-all dot), per-value rows (label + numeric input + register dot),
+ * segmented enum controls, and the empty state. Compact docking-house
+ * language — CSS variables from the docking theme.
+ *
+ * Architecture position: application/frontend (application-specific UI).
+ */
+
+.objp-root {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  padding: 8px 10px 12px;
+  font: 11px/1.35 var(--dock-font, system-ui);
+  color: var(--dock-fg);
+  scrollbar-width: thin;
+}
+
+.objp-root::-webkit-scrollbar {
+  width: 8px;
+}
+
+.objp-root::-webkit-scrollbar-thumb {
+  background: var(--dock-border);
+  border-radius: 4px;
+}
+
+.objp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- header + captions ---- */
+
+.objp-header {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 0 4px;
+  border-bottom: 1px solid var(--dock-border);
+}
+
+.objp-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 1px 4px;
+  margin-left: -4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dock-fg);
+  font: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.objp-name:hover {
+  border-color: var(--dock-border);
+}
+
+.objp-name:focus-visible {
+  outline: 1px solid var(--board-accent, var(--dock-ci, #d9ff66));
+  outline-offset: -1px;
+}
+
+/* the inline CLICK-TO-RENAME input (the name button's edit state) */
+.objp-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--board-accent, var(--dock-ci, #d9ff66));
+  border-radius: 4px;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font: 700 12px/1 var(--dock-font, system-ui);
+  outline: none;
+}
+
+.objp-kind {
+  flex: none;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.objp-caption {
+  margin: 2px 0 -2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted, var(--dock-fg));
+}
+
+/* ---- property groups (inner boxes) ---- */
+
+.objp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 7px;
+  border: 1px solid var(--dock-border);
+  border-radius: 7px;
+  background: var(--dock-bg-muted, transparent);
+}
+
+.objp-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 14px;
+}
+
+.objp-group-title {
+  flex: 1 1 auto;
+  font-weight: 700;
+  font-size: 10.5px;
+  color: var(--dock-fg);
+}
+
+/* ---- rows ---- */
+
+.objp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.objp-lbl {
+  flex: 0 0 64px;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.objp-num {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--dock-border);
+  border-radius: 5px;
+  background: var(--dock-bg, #fff);
+  color: var(--dock-fg);
+  font: 11px/1 var(--dock-font, system-ui);
+}
+
+.objp-num:focus {
+  outline: none;
+  border-color: var(--dock-ci, #d9ff66);
+}
+
+.objp-static {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--dock-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.objp-hint {
+  color: var(--dock-fg-muted, var(--dock-fg));
+  font-style: italic;
+}
+
+.objp-empty {
+  padding: 18px 6px;
+  text-align: center;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  font-style: italic;
+}
+
+/* ---- register dots ---- */
+
+.objp-dot {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--dock-fg-muted, currentColor);
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.objp-dot:hover {
+  opacity: 1;
+  border-color: var(--dock-ci, #d9ff66);
+}
+
+.objp-dot.on {
+  background: var(--dock-ci, #d9ff66);
+  border-color: var(--dock-ci, #d9ff66);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dock-ci, #d9ff66) 35%, transparent);
+}
+
+.objp-dot.some {
+  border-color: var(--dock-ci, #d9ff66);
+  background: color-mix(in srgb, var(--dock-ci, #d9ff66) 45%, transparent);
+}
+
+.objp-dot.off,
+.objp-dot:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.objp-dot-ghost {
+  visibility: hidden;
+}
+
+.objp-dot-group {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- segmented control ---- */
+
+.objp-seg-row {
+  min-height: 26px;
+}
+
+.objp-seg {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.objp-seg-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  border: none;
+  border-right: 1px solid var(--dock-border);
+  background: var(--dock-bg, transparent);
+  color: var(--dock-fg-muted, var(--dock-fg));
+  font: 10.5px/1 var(--dock-font, system-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.objp-seg-btn:last-child {
+  border-right: none;
+}
+
+.objp-seg-btn:hover {
+  color: var(--dock-fg);
+}
+
+.objp-seg-btn.on {
+  background: color-mix(in srgb, var(--dock-ci, #d9ff66) 22%, transparent);
+  color: var(--dock-fg);
+  font-weight: 700;
+}

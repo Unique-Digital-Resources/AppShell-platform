@@ -1,0 +1,699 @@
+/*
+ * Reusable UI (vanilla) — Component-Demos Gallery chrome
+ * =======================================================
+ * The GALLERY's own chrome (prefix `.cg-`): the demo CARD (mono caption
+ * + mount host) every page composes its grid from, the fill wrappers the
+ * demos' `mount` functions build, and the two HAND-BUILT themed
+ * miniatures of the workspace itself (the docking surface and the shell
+ * chrome — pure CSS mockups in the spirit of the app's reflective
+ * previews, NOT the real docking system).
+ *
+ * Every color/spacing flows through the --dock-* theme variables (the
+ * hex literals below are only FALLBACKS for a page that never loaded
+ * ../styles/docking.css — the same midnight defaults it defines).
+ * Class names are a contract with types.ts / index.ts / demos-*.ts.
+ */
+
+/* ─── Card, caption, host ──────────────────────────────────────────────────── */
+
+/* Box sizing for the gallery's own chrome only (the mounted components
+ * set their own box-sizing rules). */
+.cg-card,
+.cg-demo,
+.cg-host,
+.cg-fill,
+.cg-cell-row,
+.cg-ly-row,
+.cg-ly-eye,
+.cg-tt-card,
+.cg-tt-days,
+.cg-dock,
+.cg-dock *,
+.cg-shell,
+.cg-shell * {
+  box-sizing: border-box;
+}
+
+/* One demo card: the caption row above the bordered mount host. Stretches
+ * to its grid cell (pages own the layout); the host's min-height keeps
+ * un-sized hosts usable. */
+.cg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Small mono caption ABOVE the host: family-colored dot + label. */
+.cg-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--dock-fg-muted, #8a8a99);
+  user-select: none;
+}
+
+/* The family-colored dot (the family key drives the accent). */
+.cg-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dock-fg-muted, #8a8a99);
+}
+
+.cg-label[data-family="colors"] .cg-dot {
+  background: var(--dock-ci, #00ffa3);
+}
+
+.cg-label[data-family="editors"] .cg-dot {
+  background: var(--dock-ct, #6496ff);
+}
+
+.cg-label[data-family="team-world"] .cg-dot {
+  background: var(--dock-ce, #ffaa40);
+}
+
+.cg-label[data-family="shell-docking"] .cg-dot {
+  background: var(--dock-dot-panel, #60a5fa);
+}
+
+/* The mount host: the bordered surface the demo component fills. */
+.cg-host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 160px;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-bg-alt, #11111a);
+  overflow: hidden;
+}
+
+/* ─── Demo-side wrappers (built by every demo's mount) ─────────────────────── */
+
+/* The demo wrapper: fills the host, column-flows its content. */
+.cg-demo {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+/* The definite-height body canvas components measure. */
+.cg-fill {
+  flex: 1 1 auto;
+  min-height: 150px;
+  min-width: 0;
+  position: relative;
+}
+
+/* A centered row of demo cells (avatar/badge rows and friends). */
+.cg-cell-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--dock-gap, 8px);
+  padding: var(--dock-pad, 12px);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ─── Demo template chrome (the gallery's own row/card templates) ──────────── */
+
+/* The layers demo's minimal row template (name + eye glyph). */
+.cg-ly-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--dock-fg, #e6e6ef);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cg-ly-name.cg-ly-group {
+  font-weight: 700;
+}
+
+/* the layers component hands the template a plain host — the template
+ * adds .cg-ly-row to it to make it a flex row */
+.cg-ly-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 26px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+}
+
+.cg-ly-eye {
+  flex: 0 0 auto;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  cursor: pointer;
+}
+
+.cg-ly-eye svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cg-ly-eye.cg-ly-eye-off {
+  opacity: 0.35;
+}
+
+/* The kanban/gantt demo's task-card template (title, badges, meta, desc). */
+.cg-tt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.cg-tt-title {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--dock-fg, #e6e6ef);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the gantt bar variant — the title color is set inline against the bar */
+.cg-tt-title-compact {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cg-tt-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cg-tt-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  min-width: 0;
+}
+
+.cg-tt-days {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: 999px;
+  font: 10px/1 var(--dock-font, system-ui, sans-serif);
+  color: var(--dock-fg-muted, #8a8a99);
+  white-space: nowrap;
+}
+
+.cg-tt-desc {
+  font: 10px/1.5 var(--dock-font, system-ui, sans-serif);
+  color: var(--dock-fg-muted, #8a8a99);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cg-tt-missing {
+  font: 11px/1.4 var(--dock-font, system-ui, sans-serif);
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+/* ─── Tabs-group demo chrome (the real .lc-* classes + mock strips) ───────── */
+
+/* The demo tab body: stacked mock content strips filling the panel. */
+.cg-tabs-body {
+  align-items: stretch;
+  gap: var(--dock-gap, 8px);
+}
+
+/* One mock content strip (a quiet rounded row). */
+.cg-tabs-strip {
+  flex: 0 0 auto;
+  height: 12px;
+  border-radius: min(var(--dock-radius, 8px), 4px);
+  background: var(--dock-bg-muted, #1a1a24);
+  opacity: 0.75;
+}
+
+.cg-tabs-strip.short {
+  width: 55%;
+  opacity: 0.5;
+}
+
+/* ─── Docking-surface miniature (.cg-dock-*) ───────────────────────────────── */
+
+/* The workspace box: menubar over tabs over a two-pane split. */
+.cg-dock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-bg, #0a0a0f);
+  overflow: hidden;
+  font-family: var(--dock-font, system-ui, sans-serif);
+}
+
+/* Menubar strip: traffic dots + three menu lines of graded width. */
+.cg-dock-menubar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  height: 18px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+}
+
+.cg-dock-traffic {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dock-fg-muted, #8a8a99);
+}
+
+.cg-dock-traffic:nth-child(1) {
+  background: var(--dock-dot-image, #f87171);
+}
+
+.cg-dock-traffic:nth-child(2) {
+  background: var(--dock-dot-text, #fbbf24);
+}
+
+.cg-dock-traffic:nth-child(3) {
+  background: var(--dock-dot-chart, #5ad6a0);
+}
+
+.cg-dock-menu {
+  flex: 0 0 auto;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dock-fg-muted, #8a8a99);
+  opacity: 0.55;
+}
+
+.cg-dock-menu:nth-of-type(4) {
+  width: 26px;
+  /* the first menu line separates from the traffic dots */
+  margin-left: 12px;
+}
+
+.cg-dock-menu:nth-of-type(5) {
+  width: 18px;
+}
+
+.cg-dock-menu:nth-of-type(6) {
+  width: 22px;
+}
+
+/* Tab strip: one active tab carrying the content border. */
+.cg-dock-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding: 4px 6px 0;
+  background: var(--dock-bg-muted, #1a1a24);
+  border-bottom: 1px solid var(--dock-border, #262633);
+}
+
+.cg-dock-tab {
+  padding: 3px 9px 2px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 5px 5px 0 0;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--dock-fg-muted, #8a8a99);
+  background: transparent;
+}
+
+.cg-dock-tab.on {
+  border-color: var(--dock-border, #262633);
+  background: var(--dock-bg-alt, #11111a);
+  color: var(--dock-fg, #e6e6ef);
+}
+
+/* The two-pane split (a tree-ish side panel + the main panel). */
+.cg-dock-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.cg-dock-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 0 0 34%;
+  min-width: 0;
+  padding: 7px 6px;
+  border-right: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-alt, #11111a);
+}
+
+.cg-dock-side-title {
+  flex: 0 0 auto;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.cg-dock-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  height: 13px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+  font-size: 8.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cg-dock-row.on {
+  background: color-mix(in srgb, var(--dock-ci, #00ffa3) 16%, transparent);
+  color: var(--dock-fg, #e6e6ef);
+}
+
+.cg-dock-row.deep {
+  margin-left: 10px;
+}
+
+.cg-dock-twisty {
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-left: 4px solid var(--dock-fg-muted, #8a8a99);
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+}
+
+.cg-dock-row .cg-dock-eye {
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--dock-fg-muted, #8a8a99);
+}
+
+.cg-dock-row .cg-dock-eye.off {
+  background: transparent;
+  opacity: 0.4;
+}
+
+.cg-dock-row .cg-dock-eye.on {
+  background: var(--dock-fg-muted, #8a8a99);
+}
+
+/* The splitter line between the panes (hover glow like the real one). */
+.cg-dock-split {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34%;
+  width: var(--dock-spl, 4px);
+  margin-left: calc(var(--dock-spl, 4px) / -2);
+  background: var(--dock-border, #262633);
+  transition: background var(--dock-anim, 120ms) ease;
+  cursor: col-resize;
+}
+
+.cg-dock-split:hover {
+  background: var(--dock-ci, #00ffa3);
+}
+
+/* The main panel: a mini chart of five graded bars on a baseline. */
+.cg-dock-main {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 12px 10px 9px;
+  background: var(--dock-bg-alt, #11111a);
+}
+
+.cg-dock-main::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: var(--dock-border, #262633);
+}
+
+.cg-dock-bar {
+  position: relative;
+  flex: 0 0 auto;
+  width: 14px;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--dock-ct, #6496ff) 55%, transparent);
+}
+
+.cg-dock-bar.hi {
+  background: var(--dock-ci, #00ffa3);
+}
+
+.cg-dock-bar.md {
+  background: color-mix(in srgb, var(--dock-ci, #00ffa3) 45%, transparent);
+}
+
+.cg-dock-bar.lo {
+  background: color-mix(in srgb, var(--dock-ct, #6496ff) 28%, transparent);
+}
+
+/* The floating window chip overlapping the main panel's corner. */
+.cg-dock-float {
+  position: absolute;
+  right: 8px;
+  bottom: 9px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--dock-ce, #ffaa40);
+  border-radius: 5px;
+  background: var(--dock-card, #13131c);
+  color: var(--dock-fg, #e6e6ef);
+  font-size: 9px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.cg-dock-float-dot {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--dock-ce, #ffaa40);
+}
+
+/* ─── Shell-chrome miniature (.cg-shell-*) ─────────────────────────────────── */
+
+/* The shell box: menubar over an empty stage over a statusbar strip,
+ * with a command-palette ghost floating over the stage. */
+.cg-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: var(--dock-radius, 8px);
+  background: var(--dock-bg, #0a0a0f);
+  overflow: hidden;
+  font-family: var(--dock-font, system-ui, sans-serif);
+}
+
+/* Menubar: brand tiles + menu labels + a right-side button. */
+.cg-shell-menubar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+}
+
+.cg-shell-brand {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--dock-ct, #6496ff);
+}
+
+.cg-shell-brand.alt {
+  background: var(--dock-ci, #00ffa3);
+  opacity: 0.75;
+}
+
+.cg-shell-menu {
+  flex: 0 0 auto;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.cg-shell-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 16px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-alt, #11111a);
+}
+
+/* The stage the palette ghost floats over (a quiet dot grid). */
+.cg-shell-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background:
+    radial-gradient(
+      circle,
+      var(--dock-border, #262633) 1px,
+      transparent 1px
+    )
+    0 0 / 14px 14px,
+    var(--dock-bg, #0a0a0f);
+}
+
+/* The command-palette ghost: a rounded box with three rows. */
+.cg-shell-palette {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(72%, 210px);
+  padding: 7px;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: 7px;
+  background: var(--dock-card, #13131c);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.cg-shell-cp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 14px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 8.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cg-shell-cp-row.on {
+  background: color-mix(in srgb, var(--dock-ct, #6496ff) 18%, transparent);
+  color: var(--dock-fg, #e6e6ef);
+}
+
+.cg-shell-cp-glyph {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+}
+
+/* The kbd chip riding a palette row's right edge. */
+.cg-shell-kbd {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 1px 4px;
+  border: 1px solid var(--dock-border, #262633);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--dock-bg-muted, #1a1a24);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 7.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+/* Statusbar strip: status dot + history readout + counts. */
+.cg-shell-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  height: 17px;
+  padding: 0 8px;
+  border-top: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 8.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cg-shell-status-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dock-ci, #00ffa3);
+}
+
+.cg-shell-count {
+  flex: 0 0 auto;
+}
+
+/* the first count leaves the left cluster and hugs the right edge */
+.cg-shell-count.push {
+  margin-left: auto;
+}

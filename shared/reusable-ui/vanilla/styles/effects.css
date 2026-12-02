@@ -1,0 +1,502 @@
+/*
+ * Reusable UI (vanilla) — Effects-Stack Panel
+ * ==============================================
+ *
+ * Styles for the domain-agnostic effects-stack panel (.fx-*). Everything
+ * themes through the shell's --dock-* / --board-* CSS variables (with
+ * fallbacks) — no hardcoded palette; the accent token --dock-ce is the
+ * shell's orange, never a blue/indigo.
+ *
+ * The scrolling body (.fx-list) uses plain overflow-y: auto — the shell's
+ * auto-hide overlay scrollbar system discovers it; no native/custom
+ * scrollbar styling here.
+ *
+ * Architecture position: shared/reusable-ui/vanilla/styles.
+ * Spec: docs/02-formal-architecture-specification.md §14.3, §18.
+ */
+
+/* ==================== panel frame ==================== */
+
+.fx-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* width: 100% — the panel body centers its children (align-items);
+     without stretching, the stack would shrink to content width instead
+     of expanding with the dock. */
+  width: 100%;
+  height: 100%;
+  color: var(--dock-fg, #e6e6ef);
+  font: 500 13px/1.45 var(--dock-font, inherit);
+}
+
+.fx-root * {
+  box-sizing: border-box;
+}
+
+.fx-head {
+  position: relative; /* anchors the add-effect popup */
+  display: flex;
+  align-items: center;
+  gap: var(--dock-gap, 8px);
+  min-height: 34px;
+  padding: 5px var(--dock-pad, 12px);
+  flex: none;
+  border-bottom: 1px solid var(--dock-border, #262633);
+  background: var(--dock-header-bg, rgba(0, 0, 0, 0.35));
+}
+
+.fx-title {
+  flex: none;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fx-subject {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 11.5px;
+  transition: color var(--dock-anim, 120ms) ease, border-color var(--dock-anim, 120ms) ease;
+}
+
+.fx-subject[data-on="true"] {
+  color: var(--dock-fg, #e6e6ef);
+  border-color: color-mix(in srgb, var(--dock-ce, #ffaa40) 42%, transparent);
+}
+
+/* ==================== header buttons ==================== */
+
+.fx-add {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--dock-radius, 8px);
+  border: 1px solid color-mix(in srgb, var(--dock-ce, #ffaa40) 55%, transparent);
+  background: color-mix(in srgb, var(--dock-ce, #ffaa40) 14%, transparent);
+  color: var(--dock-ce, #ffaa40);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dock-anim, 120ms) ease, border-color var(--dock-anim, 120ms) ease,
+    opacity var(--dock-anim, 120ms) ease;
+}
+
+.fx-add:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dock-ce, #ffaa40) 26%, transparent);
+  border-color: var(--dock-ce, #ffaa40);
+}
+
+.fx-add:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fx-add svg,
+.fx-add-menu svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ==================== add-effect popup ==================== */
+
+.fx-add-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: var(--dock-pad, 12px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 148px;
+  padding: 4px;
+  border-radius: var(--dock-radius, 8px);
+  border: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg-alt, #11111a);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.fx-add-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: calc(var(--dock-radius, 8px) - 3px);
+  background: transparent;
+  color: var(--dock-fg, #e6e6ef);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dock-anim, 120ms) ease;
+}
+
+.fx-add-item:hover {
+  background: var(--dock-bg-muted, #1a1a24);
+}
+
+.fx-add-item .fx-i-kind {
+  color: var(--dock-ce, #ffaa40);
+}
+
+/* ==================== the stack list (overlay-scroll host) ==================== */
+
+.fx-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fx-empty {
+  padding: 18px 12px;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ==================== effect cards ==================== */
+
+.fx-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--dock-border, #262633);
+  border-radius: calc(var(--dock-radius, 8px) - 2px);
+  background: var(--dock-card, #13131c);
+  transition: border-color var(--dock-anim, 120ms) ease, opacity var(--dock-anim, 120ms) ease;
+}
+
+.fx-card:hover {
+  border-color: color-mix(in srgb, var(--dock-fg-muted, #8a8a99) 45%, transparent);
+}
+
+.fx-card[data-expanded="false"] .fx-card-body {
+  display: none;
+}
+
+.fx-card[data-enabled="false"] .fx-card-body {
+  opacity: 0.55;
+}
+
+.fx-card.fx-dragging {
+  opacity: 0.45;
+  border-color: var(--dock-ce, #ffaa40);
+}
+
+/* the 2px accent insertion indicator between cards while dragging */
+.fx-drop {
+  flex: none;
+  height: 0;
+  border-top: 2px solid var(--dock-ce, #ffaa40);
+  border-radius: 2px;
+  margin: 1px 2px;
+}
+
+/* ---- card header row ---- */
+
+.fx-card-head {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  padding: 2px 4px 2px 2px;
+}
+
+.fx-handle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  cursor: grab;
+  touch-action: none; /* the pointer drag owns touch gestures on the handle */
+}
+
+.fx-handle:hover {
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+}
+
+.fx-card.fx-dragging .fx-handle {
+  cursor: grabbing;
+}
+
+.fx-handle svg {
+  width: 12px;
+  height: 14px;
+}
+
+.fx-twisty {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  cursor: pointer;
+}
+
+.fx-twisty:hover {
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+}
+
+.fx-twisty svg {
+  width: 11px;
+  height: 11px;
+  transition: transform var(--dock-anim, 120ms) ease;
+}
+
+.fx-twisty[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.fx-glyph {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 28px;
+  color: var(--dock-ce, #ffaa40);
+}
+
+.fx-glyph svg {
+  width: 14px;
+  height: 14px;
+}
+
+.fx-card[data-enabled="false"] .fx-glyph {
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.fx-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.fx-card[data-enabled="false"] .fx-name {
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+/* ---- card header action buttons (eye · apply · remove) ---- */
+
+.fx-eye,
+.fx-apply,
+.fx-remove {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  cursor: pointer;
+  transition: background var(--dock-anim, 120ms) ease, color var(--dock-anim, 120ms) ease;
+}
+
+.fx-eye:hover,
+.fx-apply:hover,
+.fx-remove:hover {
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+}
+
+.fx-eye svg,
+.fx-apply svg,
+.fx-remove svg {
+  width: 14px;
+  height: 14px;
+}
+
+.fx-eye[data-on="false"] {
+  color: color-mix(in srgb, var(--dock-fg-muted, #8a8a99) 55%, transparent);
+}
+
+.fx-apply:hover {
+  color: var(--dock-ce, #ffaa40);
+  background: color-mix(in srgb, var(--dock-ce, #ffaa40) 12%, transparent);
+}
+
+.fx-remove:hover {
+  color: #ff6b6b;
+  background: color-mix(in srgb, #ff6b6b 12%, transparent);
+}
+
+/* ---- card body (expanded) ---- */
+
+.fx-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 8px 26px;
+  border-top: 1px solid var(--dock-border, #262633);
+  transition: opacity var(--dock-anim, 120ms) ease;
+}
+
+.fx-summary {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--board-bg, #0a0a0f);
+  border: 1px solid var(--dock-border, #262633);
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fx-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* narrow docks: the label column shrinks before anything else gives way */
+@media (max-width: 300px) {
+  .fx-field {
+    flex-wrap: wrap;
+  }
+  .fx-field-label {
+    width: auto;
+    flex: 1 1 100%;
+  }
+}
+
+.fx-field-label {
+  flex: none;
+  width: 88px;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fx-num {
+  flex: none;
+  width: clamp(56px, 18%, 76px);
+  min-height: 28px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--dock-border, #262633);
+  background: var(--dock-bg, #0a0a0f);
+  color: var(--dock-fg, #e6e6ef);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--dock-anim, 120ms) ease;
+}
+
+.fx-num:hover {
+  border-color: color-mix(in srgb, var(--dock-fg-muted, #8a8a99) 55%, transparent);
+}
+
+.fx-slider {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  margin: 0;
+  accent-color: var(--dock-ce, #ffaa40);
+  cursor: ew-resize;
+}
+
+/* ---- card footer (keyboard reorder) ---- */
+
+.fx-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.fx-move-up,
+.fx-move-down {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: 5px;
+  border: 1px solid var(--dock-border, #262633);
+  background: transparent;
+  color: var(--dock-fg-muted, #8a8a99);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--dock-anim, 120ms) ease, color var(--dock-anim, 120ms) ease,
+    opacity var(--dock-anim, 120ms) ease;
+}
+
+.fx-move-up:hover:not(:disabled),
+.fx-move-down:hover:not(:disabled) {
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg, #e6e6ef);
+}
+
+.fx-move-up:disabled,
+.fx-move-down:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.fx-move-up svg,
+.fx-move-down svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ==================== focus visibility ==================== */
+
+.fx-root button:focus-visible,
+.fx-root input:focus-visible {
+  outline: 2px solid var(--dock-ce, #ffaa40);
+  outline-offset: 1px;
+}
+
+.fx-root input[type="number"]:focus-visible,
+.fx-root input[type="range"]:focus-visible {
+  outline-offset: 0;
+  border-radius: 5px;
+}

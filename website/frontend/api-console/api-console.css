@@ -1,0 +1,561 @@
+/*
+ * AppShell — API Console page styles (route /api-console).
+ *
+ * Page-specific styles over the shared site chrome (`--dock-*` variables):
+ * the layering band, the console grid (script editor + result panes), the
+ * report badges, the scene/preview panes, the kinds reference and the
+ * harness cards. Responsive: the console collapses to one column below
+ * ~960px.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Page head                                                            */
+/* ------------------------------------------------------------------ */
+
+.ac-page-head {
+  padding: 64px 0 8px;
+}
+
+.ac-lead {
+  max-width: 760px;
+  margin: 14px 0 0;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 17px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layering band                                                        */
+/* ------------------------------------------------------------------ */
+
+.ac-layers {
+  display: grid;
+  gap: 14px;
+}
+
+.ac-layer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  padding: 18px 20px;
+  border: 1px solid var(--dock-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dock-card) 92%, transparent);
+}
+
+.ac-layer::after {
+  /* the connection arrow down to the next block */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 1px;
+  height: 13px;
+  background: var(--dock-border);
+}
+
+.ac-layer:last-child::after {
+  display: none;
+}
+
+.ac-layer-index {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font: 600 15px/1 var(--ash-mono);
+  color: var(--dock-bg);
+  background: var(--dock-ci);
+}
+
+.ac-layer--1 .ac-layer-index {
+  background: var(--dock-ct);
+}
+
+.ac-layer--2 .ac-layer-index {
+  background: var(--dock-ce);
+}
+
+.ac-layer--3 .ac-layer-index {
+  background: var(--dock-fg);
+}
+
+.ac-layer-body h3 {
+  margin: 4px 0 6px;
+  font-size: 17px;
+}
+
+.ac-layer-body p {
+  margin: 0;
+  color: var(--dock-fg-muted, #8a8a99);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ac-layer-code code {
+  display: block;
+  font: 13px/1.5 var(--ash-mono);
+  color: var(--dock-ci);
+  word-break: break-word;
+}
+
+.ac-layer--1 .ac-layer-code code {
+  color: var(--dock-ct);
+}
+
+.ac-layer--2 .ac-layer-code code {
+  color: var(--dock-ce);
+}
+
+.ac-layer-file {
+  display: block;
+  margin-top: 6px;
+  font: 12px/1.4 var(--ash-mono);
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+@media (max-width: 720px) {
+  .ac-layer {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .ac-layer-code {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The console                                                          */
+/* ------------------------------------------------------------------ */
+
+.ac-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .ac-console {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ac-editor-pane,
+.ac-result-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ----- app tabs ----- */
+
+.ac-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ac-app-tab {
+  padding: 8px 14px;
+  border: 1px solid var(--dock-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dock-fg);
+  font: 14px/1 var(--dock-font);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ac-app-tab:hover {
+  border-color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-app-tab.is-active {
+  border-color: var(--dock-ci);
+  background: color-mix(in srgb, var(--dock-ci) 14%, transparent);
+}
+
+/* ----- examples ----- */
+
+.ac-examples {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ac-examples-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ac-example-chip {
+  padding: 5px 10px;
+  border: 1px dashed var(--dock-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dock-fg);
+  font: 12px/1 var(--dock-font);
+  cursor: pointer;
+}
+
+.ac-example-chip:hover {
+  border-color: var(--dock-ct);
+  border-style: solid;
+}
+
+/* ----- the script editor ----- */
+
+.ac-script {
+  width: 100%;
+  min-height: 340px;
+  padding: 16px;
+  border: 1px solid var(--dock-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dock-bg-alt) 88%, transparent);
+  color: var(--dock-fg);
+  font: 13.5px/1.65 var(--ash-mono);
+  resize: vertical;
+}
+
+.ac-script:focus {
+  outline: 2px solid var(--dock-ct);
+  outline-offset: 1px;
+}
+
+/* ----- actions ----- */
+
+.ac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ac-btn {
+  padding: 10px 18px;
+  border: 1px solid var(--dock-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dock-fg);
+  font: 600 14px/1 var(--dock-font);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ac-btn:hover {
+  border-color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-btn--primary {
+  border-color: var(--dock-ci);
+  background: var(--dock-ci);
+  color: #04120c;
+}
+
+.ac-btn--primary:hover {
+  background: color-mix(in srgb, var(--dock-ci) 86%, #ffffff);
+  border-color: var(--dock-ci);
+}
+
+.ac-btn--ghost {
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+/* ----- result panes ----- */
+
+.ac-pane {
+  border: 1px solid var(--dock-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dock-bg-alt) 60%, transparent);
+  padding: 12px 14px;
+}
+
+.ac-pane-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ac-pane-note {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-parse-error {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid #ff5b5b66;
+  border-radius: 8px;
+  background: #ff5b5b14;
+  color: #ff9b9b;
+  font-size: 13px;
+}
+
+.ac-report {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.ac-report-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 12.5px/1.5 var(--ash-mono);
+}
+
+.ac-report-row--empty {
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-badge {
+  flex: none;
+  min-width: 74px;
+  text-align: center;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ac-badge--created {
+  background: color-mix(in srgb, var(--dock-ci) 20%, transparent);
+  color: var(--dock-ci);
+}
+
+.ac-badge--updated {
+  background: color-mix(in srgb, var(--dock-ct) 22%, transparent);
+  color: var(--dock-ct);
+}
+
+.ac-badge--removed {
+  background: color-mix(in srgb, var(--dock-ce) 22%, transparent);
+  color: var(--dock-ce);
+}
+
+.ac-badge--unchanged,
+.ac-badge--missing {
+  background: var(--dock-bg-muted, #1a1a24);
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-badge--error {
+  background: #ff5b5b2b;
+  color: #ff9b9b;
+}
+
+.ac-report-label {
+  color: var(--dock-fg);
+  word-break: break-word;
+}
+
+.ac-report-row--error .ac-report-label {
+  color: #ff9b9b;
+}
+
+/* ----- scene printout ----- */
+
+.ac-scene-pre {
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  font: 13px/1.6 var(--ash-mono);
+  white-space: pre;
+}
+
+/* ----- preview canvas ----- */
+
+.ac-preview-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--dock-border);
+  border-radius: 8px;
+}
+
+/* ----- tool methods ----- */
+
+.ac-tool-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.ac-tool-method {
+  display: grid;
+  gap: 2px;
+}
+
+.ac-tool-name {
+  font: 13px/1.4 var(--ash-mono);
+  color: var(--dock-ci);
+}
+
+.ac-tool-input {
+  font: 11.5px/1.4 var(--ash-mono);
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-tool-desc {
+  font-size: 12.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+/* ----- kinds reference ----- */
+
+.ac-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ac-kind summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+  font: 13.5px/1.5 var(--ash-mono);
+}
+
+.ac-kind summary code {
+  color: var(--dock-ci);
+}
+
+.ac-kind-identity {
+  font-size: 11.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-kind-desc {
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-props {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ac-prop {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) 1fr;
+  gap: 4px 12px;
+  font-size: 12.5px;
+}
+
+.ac-prop-name {
+  font: 12px/1.5 var(--ash-mono);
+  color: var(--dock-ct);
+}
+
+.ac-prop-meta {
+  font: 11.5px/1.5 var(--ash-mono);
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+.ac-prop-desc {
+  grid-column: 1 / -1;
+  font-size: 11.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+}
+
+/* ------------------------------------------------------------------ */
+/* Harnesses band                                                       */
+/* ------------------------------------------------------------------ */
+
+.ac-harnesses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.ac-harness {
+  border: 1px solid var(--dock-border);
+  border-radius: 12px;
+  padding: 20px;
+  background: color-mix(in srgb, var(--dock-card) 92%, transparent);
+}
+
+.ac-harness h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.ac-harness p {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--dock-fg-muted, #8a8a99);
+  line-height: 1.55;
+}
+
+.ac-harness code {
+  font: 12.5px/1.5 var(--ash-mono);
+}
+
+.ac-code-block {
+  padding: 12px 14px;
+  border: 1px solid var(--dock-border);
+  border-radius: 8px;
+  background: var(--dock-bg, #0a0a0f);
+  overflow-x: auto;
+}
+
+.ac-code-block code {
+  display: block;
+  white-space: pre;
+  color: var(--dock-fg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Custom scrollbars inside the console's scroll areas                 */
+/* (thin, theme-aware — matches the shell's overlay scrollbars)        */
+/* ------------------------------------------------------------------ */
+
+.ac-report::-webkit-scrollbar,
+.ac-scene-pre::-webkit-scrollbar,
+.ac-tool-methods::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ac-report::-webkit-scrollbar-thumb,
+.ac-scene-pre::-webkit-scrollbar-thumb,
+.ac-tool-methods::-webkit-scrollbar-thumb {
+  background: var(--dock-border);
+  border-radius: 4px;
+}

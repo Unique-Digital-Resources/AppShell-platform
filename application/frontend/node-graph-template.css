@@ -1,0 +1,57 @@
+/*
+ * Node-Graph Template — app-specific row content styles
+ * =======================================================
+ * The app template's content inside the reusable node-graph rows: live
+ * value cells, the ◆ keyframed marker, the value node's number editor,
+ * the math node's op picker, and the shape header color chip. Structural
+ * node/socket/link styles live in the reusable node-graph.css.
+ *
+ * Architecture position: application/frontend (application-specific UI).
+ */
+
+.ngt-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--dock-fg-muted, var(--dock-fg));
+  font-size: 10px;
+  min-width: 28px;
+  text-align: right;
+}
+
+.ngt-kf {
+  color: var(--ate-kf, var(--board-accent, #d9ff66));
+  font-size: 9px;
+  line-height: 1;
+}
+
+.ngt-input,
+.ngt-select {
+  width: 64px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--dock-border);
+  border-radius: 4px;
+  background: var(--dock-bg);
+  color: var(--dock-fg);
+  font: 10px/1 var(--dock-font, system-ui);
+  text-align: right;
+  outline: none;
+}
+
+.ngt-select {
+  text-align: left;
+  width: 76px;
+  cursor: pointer;
+}
+
+.ngt-input:focus,
+.ngt-select:focus {
+  border-color: var(--board-accent, var(--dock-ci, #d9ff66));
+}
+
+.ngt-chip {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  border: 1px solid rgb(0 0 0 / 0.35);
+}

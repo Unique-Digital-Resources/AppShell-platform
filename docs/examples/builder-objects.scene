@@ -1,0 +1,32 @@
+/* builder · objects — processed document objects as a graph: an Object
+   node carrying property groups, a group node with property units. */
+
+scene "application-graph" {
+  node hero-object {
+    type: object.object;
+    at: 120 420;
+  }
+
+  node position-group {
+    type: object.prop-group;
+    at: 400 420;
+    groupKey: position;
+  }
+
+  node x-unit {
+    type: object.prop-unit;
+    at: 660 380;
+    unit: px;
+    channel: x;
+  }
+
+  link {
+    from: position-group.group;
+    to: hero-object.group-1;
+  }
+
+  link {
+    from: x-unit.unit;
+    to: position-group.unit-1;
+  }
+}

@@ -1,0 +1,15 @@
+/* builder · edit — move a node, change one payload key, disconnect one
+   link. Run after builder-dock-app (or against a state carrying the
+   main-dock node). */
+
+scene "application-graph" {
+  node main-dock {
+    at: 460 160;
+    contentType: layers;
+  }
+
+  remove link {
+    from: flow-css.css;
+    to: main-dock.css-layout;
+  };
+}
